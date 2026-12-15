@@ -136,7 +136,8 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if g := a.active.Load(); g != nil {
 			base, model = g.Base, g.Model
 		}
-		reply(map[string]any{"roles": roles, "base": base, "model": model, "ready": model != "" || piCheck() == nil, "first": os.IsNotExist(err)})
+		hasPi := piCheck() == nil
+		reply(map[string]any{"pi": hasPi, "roles": roles, "base": base, "model": model, "ready": model != "" || hasPi, "first": os.IsNotExist(err)})
 		return
 	case "/new":
 		if len([]rune(q.Text)) > 500 {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.6
+
+- 首次使用可直接沿用本機 Pi，從 LiteLLM 切回 Pi 也有專用入口。
+
 ## 0.4.5
 
 - Windows 與 Linux 網頁版新增 LiteLLM 直連、模型清單、連線測試與中斷功能。保留 Pi 和離線示範。

@@ -44,3 +44,17 @@ func TestGuideSeen(t *testing.T) {
 		}
 	}
 }
+
+func TestPiProviderInheritance(t *testing.T) {
+	c := Catalog{roles: map[string]string{"assistant": "hello"}, configs: map[string]Profile{}}
+	for _, model := range []string{"", "inherit", "team/model"} {
+		c.configs["assistant"] = Profile{Model: model}
+		args := c.options("assistant")
+		if len(args) != 2 && model != "team/model" {
+			t.Fatal(args)
+		}
+		if model == "team/model" && (len(args) != 4 || args[2] != "--model" || args[3] != model) {
+			t.Fatal(args)
+		}
+	}
+}

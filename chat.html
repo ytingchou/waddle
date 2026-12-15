@@ -36,8 +36,10 @@
 <div class="bar"><small id="hint">Enter 送出 · Shift + Enter 換行</small><button class="primary" id="send">送出 ↑</button></div></div>
 <small>純對話 · 最近 6 輪對話（限長）會傳給目前模型 · 關閉分頁後不保留對話</small></footer></main>
 <dialog id="setup" aria-labelledby="setupTitle">
-<h2 id="setupTitle">連接公司模型</h2>
+<h2 id="setupTitle">選擇模型來源</h2>
 <small id="using"></small>
+<button class="primary" id="usePi" hidden>沿用本機 Pi</button>
+<details id="direct"><summary style="cursor:pointer;padding:12px 0">設定 LiteLLM 直連</summary>
 <label for="base">1　LiteLLM 網址</label>
 <input id="base" type="url" placeholder="https://ai.example.com/v1" spellcheck="false">
 <small>請使用 IT 提供的 API 根網址，確認可信再輸入金鑰。</small>
@@ -49,13 +51,13 @@
 <select id="modelsList" aria-label="可用模型" hidden></select>
 <input id="model" placeholder="或直接輸入公司模型代號" spellcheck="false">
 <small>測試只送出 Ping，會使用少量額度。切換連線會清空所有角色的對話，保留草稿。</small>
-<div role="status" id="result"></div>
-<div class="bar"><button id="back">取消</button><button id="disconnect" hidden>中斷直連</button><button class="primary" id="connect">測試並使用</button></div>
+<button class="primary" id="connect">測試並使用</button></details><div role="status" id="result"></div>
+<div class="bar"><button id="back">取消</button><button id="disconnect" hidden>中斷直連</button></div>
 </dialog>
 <dialog id="guide" aria-labelledby="welcome">
 <div class="intro"><small>WADDLE　 /　 快速上手</small>
 <h2 id="welcome">先試一件手邊的工作</h2>
-<div id="status"></div><button id="connectGuide">設定 LiteLLM 連線</button></div>
+<div id="status"></div><button class="primary" id="piGuide" hidden>沿用本機 Pi，開始聊天</button> <button id="connectGuide">設定 LiteLLM 連線</button></div>
 <div class="steps">
 <strong>選個範例，看看 Bot 能幫什麼忙</strong>
 <div id="examples"></div>
@@ -127,6 +129,8 @@ $('save').onclick=async()=>{try{$('save').disabled=true;const k=await api('new',
 let route='',current={}
 function syncModel(d){
  current=d;roles=d.roles;ready=d.ready;route=d.model?d.base+' '+d.model:''
+ $('piGuide').hidden=!d.pi||!!route
+ $('settings').textContent=route?'模型':d.pi?'模型 · Pi':'模型'
  $('settings').title=route|| (ready?'Pi':'設定 LiteLLM')
 }
 function clearModels(){$('modelsList').hidden=true;$('modelsList').replaceChildren();$('result').textContent=''}
@@ -134,11 +138,16 @@ function openSetup(){
  if(pending)return
  clearModels()
  $('base').value=current.base||'';$('model').value=current.model||''
- $('using').textContent=route?'目前使用 '+route:ready?'目前使用 Pi，取消即可沿用。':'不需安裝 Pi，連線成功就能聊天。'
- $('disconnect').hidden=!route;$('setup').showModal()
+ $('using').textContent=route?'目前使用 '+route:ready?'目前使用本機 Pi。由 Pi 管理 provider、模型和登入資訊，無需重填金鑰。':'不需安裝 Pi，連線成功就能聊天。'
+ $('usePi').hidden=!current.pi
+ $('usePi').textContent=route?'切回本機 Pi':'沿用本機 Pi'
+ $('direct').open=!current.pi||!!route
+ $('disconnect').hidden=!route||current.pi;$('setup').showModal()
 }
 $('settings').onclick=openSetup
-$('connectGuide').onclick=()=>{finish();openSetup()}
+$('piGuide').onclick=()=>{finish();input.focus()}
+$('usePi').onclick=()=>route?configure('disconnect'):$('setup').close()
+$('connectGuide').onclick=()=>{finish();openSetup();$('direct').open=true}
 $('back').onclick=()=>$('setup').close()
 $('setup').onclose=()=>{$('key').value=''}
 $('base').oninput=$('key').oninput=()=>{clearModels();$('model').value=''}
@@ -182,7 +191,7 @@ for(const [label,task] of [['會議助理','把會議筆記整理成決議、負
 }
 function guide(){
  if(pending)return
- $('status').textContent=route?'已連接 '+current.model:ready?'已找到 Pi。送出第一則問題後，才能確認模型連線。':'尚未找到 Pi。可直接連接公司模型，或先看離線範例。'
+ $('status').textContent=route?'已連接 '+current.model:ready?'已找到本機 Pi，預設沿用既有 provider 與登入設定。送出第一題即可確認連線。':'尚未找到 Pi。可直接選擇模型來源，或先看離線範例。'
  sample(chosen);$('guide').showModal();$('guide').scrollTop=0
 }
 function finish(){

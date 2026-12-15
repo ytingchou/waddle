@@ -7,7 +7,7 @@
 用 Pi 組成開發團隊，在終端機指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.4.5-orange)
+![Preview](https://img.shields.io/badge/preview-0.4.6-orange)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
@@ -15,7 +15,7 @@
 
 </div>
 
-**v0.4.5 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+**v0.4.6 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
 
 ## 第一次使用，從這裡開始
 
@@ -32,7 +32,9 @@
 2. **試問第一題**　點「帶入範例」，修改內容後按「送出」。可沿用 Pi，或先依下方說明直連公司模型。
 3. **建立自己的 Bot**　點「建立我的 Bot」，選會議助理、英文潤稿或技術教練，再按「建立並開始聊天」。
 
-點「設定 LiteLLM 連線」或上方「模型」，填入 IT 提供的 HTTPS API 根網址（如 https://ai.example.com/v1）與個人 API Key。點「取得模型清單」選擇模型，或手動輸入代號。按「測試並使用」會送出一次 Ping，可能計費。成功後即可聊天，不需 Pi。切換連線會清空對話，保留草稿。金鑰僅保留在本機服務記憶體，關閉分頁不等於登出。用完請點「模型」→「中斷直連」。重啟需重填。
+已設定 Pi 的同事可直接點「沿用本機 Pi，開始聊天」。Waddle 在自己的工作目錄呼叫 PATH 中的 pi，由 Pi 決定 provider、登入與預設模型。指定模型的 Bot 仍沿用角色設定。切換回 Pi 時點「模型」→「切回本機 Pi」。
+
+若想改用 LiteLLM，點「設定 LiteLLM 連線」或上方「模型」→「設定 LiteLLM 直連」，填入 IT 提供的 HTTPS API 根網址（如 https://ai.example.com/v1）與個人 API Key。點「取得模型清單」選擇模型，或手動輸入代號。按「測試並使用」會送出一次 Ping，可能計費。成功後即可聊天，不需 Pi。切換連線會清空對話，保留草稿。金鑰僅保留在本機服務記憶體，關閉分頁不等於登出。用完請點「模型」→「中斷直連」或「切回本機 Pi」。重啟需重填。
 
 首次引導可略過，右上角「快速上手」隨時可重看。[一頁操作說明](QUICKSTART.txt)
 
