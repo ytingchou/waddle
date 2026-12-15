@@ -28,13 +28,39 @@
 #connectGuide,#discover,#settings{background:#e4f4ed;color:#14554b;margin:5px 0}
 #using{display:block;overflow-wrap:anywhere}
 @media(max-width:560px){header button{font-size:13px;padding:6px;white-space:nowrap}header strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+#transfer{width:min(600px,95vw);max-width:95vw;max-height:92dvh;overflow:auto;overflow-wrap:anywhere}
+#transfer textarea,#target,#transfer pre{display:block;width:100%;padding:10px;background:#f1f6f5;border:1px solid #c9dbd7;border-radius:10px;margin:8px 0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+#transfer input[type=checkbox]{width:auto}
+#shareMsg{color:#854316}
+#sharing{display:flex;justify-content:space-around;flex-shrink:0}
+#sharing button{font-size:14px;padding:7px}
 </style>
-<aside><div class="brand"><button id="hide">關閉</button><b>W</b>Waddle</div><button id="add" class="primary">＋　建立我的 Bot</button><input id="search" placeholder="搜尋角色或專長" aria-label="搜尋角色"><div id="roles"></div><small>角色保存在這台電腦</small></aside>
+<aside><div class="brand"><button id="hide">關閉</button><b>W</b>Waddle</div><button id="add" class="primary">＋　建立我的 Bot</button><div id="sharing"><button id="shareBot">分享目前 Bot</button><button id="importBot">匯入 Bot</button></div><input id="search" placeholder="搜尋角色或專長" aria-label="搜尋角色"><div id="roles"></div><small>角色保存在這台電腦</small></aside>
 <main><header><button id="menu">角色</button><strong id="title">Waddle</strong><button id="settings">模型</button><button id="tour">快速上手</button><button id="reset">新對話</button></header>
 <section id="log" aria-live="polite"></section>
 <footer><div id="note" role="status"></div><div class="compose"><textarea id="text" rows="2" maxlength="12000" placeholder="輸入問題，或貼上想整理的內容…" aria-label="輸入問題"></textarea>
 <div class="bar"><small id="hint">Enter 送出 · Shift + Enter 換行</small><button class="primary" id="send">送出 ↑</button></div></div>
 <small>純對話 · 最近 6 輪對話（限長）會傳給目前模型 · 關閉分頁後不保留對話</small></footer></main>
+<dialog id="transfer" aria-labelledby="transferTitle">
+<h2 id="transferTitle"></h2>
+<section id="outgoing">
+<small>只分享角色與合併後的技能文字。排除私人筆記、對話、模型與連線設定。系統可能漏掉人名、帳密或商業機密，請逐行檢查。編輯不影響原 Bot。</small>
+<label>即將分享的指令<textarea id="publicText" rows="8"></textarea></label>
+<label><input type="checkbox" id="reviewed"> 已確認沒有個資、帳密或機密</label>
+<div class="bar"><button id="copyBot">複製分享碼</button><button class="primary" id="downloadBot">下載分享檔</button></div>
+</section>
+<section id="incoming">
+<small>只接受可信來源。請檢查完整指令，尤其是要求讀取檔案、執行命令或傳送資料的內容。匯入不會啟動 Bot。</small>
+<input type="file" id="botFile" accept=".json" aria-label="選擇分享檔">
+<textarea id="pasteBot" rows="2" placeholder="或貼上同事的分享碼"></textarea>
+<label>安裝方式<select id="target"></select></label>
+<div id="previous" hidden><b>目前指令（敏感行已遮罩）</b><pre id="before"></pre></div>
+<b>收到的完整指令</b><pre id="after"></pre>
+<small>更新會備份舊指令，保留私人筆記與模型設定，並清空此角色在本頁的對話。內建、單檔或獨立技能角色請建立副本。</small>
+<button class="primary" id="installBot" disabled>建立副本</button>
+</section>
+<p id="shareMsg" role="status"></p><button id="closeTransfer">關閉</button>
+</dialog>
 <dialog id="setup" aria-labelledby="setupTitle">
 <h2 id="setupTitle">選擇模型來源</h2>
 <small id="using"></small>
@@ -59,7 +85,7 @@
 <h2 id="welcome">先試一件手邊的工作</h2>
 <div id="status"></div><button class="primary" id="piGuide" hidden>沿用本機 Pi，開始聊天</button> <button id="connectGuide">設定 LiteLLM 連線</button></div>
 <div class="steps">
-<strong>選個範例，看看 Bot 能幫什麼忙</strong>
+<small>左側可分享目前 Bot，或點「匯入 Bot」貼上同事的分享碼。</small><br><strong>選個範例，看看 Bot 能幫什麼忙</strong>
 <div id="examples"></div>
 <div id="preview" aria-live="polite"></div>
 <small>示範答案預先寫好，不連線、不消耗額度。帶入後可修改，按「送出」才會呼叫模型。</small>
@@ -207,4 +233,78 @@ $('use').onclick=()=>{
  finish();select(k);input.value=input.value?input.value+'\n'+q:q;grow();input.focus()
 }
 api('list').then(d=>{syncModel(d);select(id);if(d.first)guide()}).catch(e=>$('note').textContent=e.message)
+let previewVersion=0, reviewedRevision='', received=''
+function showTransfer(out){
+ if(pending)return
+ side.classList.remove('open')
+ $('transferTitle').textContent=out?'分享目前 Bot · '+name(id):'匯入同事的 Bot'
+ $('outgoing').hidden=!out;$('incoming').hidden=out;$('shareMsg').textContent=''
+ $('transfer').showModal()
+}
+$('closeTransfer').onclick=()=>$('transfer').close()
+$('transfer').onclose=()=>{previewVersion++;$('publicText').value=$('pasteBot').value=$('botFile').value='';received='';$('before').textContent=$('after').textContent=''}
+$('shareBot').onclick=async()=>{
+ if(pending)return
+ showTransfer(true);$('reviewed').checked=false
+ const v=++previewVersion
+ try{const d=await api('template',{ID:id});if(v!==previewVersion)return
+ $('publicText').value=d.text
+ if(d.text.includes('【已移除敏感內容】'))$('shareMsg').textContent='已遮罩疑似敏感行。請改寫或刪除遮罩後再分享。'
+ }catch(e){$('shareMsg').textContent=e.message}
+}
+$('publicText').oninput=()=>{$('reviewed').checked=false}
+async function exportBot(copy){
+ const msg=$('shareMsg'),raw=$('publicText').value
+ if(!$('reviewed').checked){msg.textContent='請先檢查內容並勾選確認。';return}
+ try{
+ const prompt=await api('check-template',{Text:raw})
+ if(!$('reviewed').checked||raw!==$('publicText').value||!$('transfer').open)return
+ const data=JSON.stringify({format:'waddle-bot-v1',prompt},null,2)
+ if(copy){await navigator.clipboard.writeText(data);msg.textContent='已複製。請同事點「匯入 Bot」貼上分享碼。'}
+ else{
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));link.download='waddle-bot.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);msg.textContent='請把 waddle-bot.json 交給同事。'
+ }
+ }catch(e){msg.textContent=e.name==='NotAllowedError'?'剪貼簿無法使用，請改下載分享檔。':e.message}
+}
+$('copyBot').onclick=()=>exportBot(true)
+$('downloadBot').onclick=()=>exportBot(false)
+$('importBot').onclick=()=>{
+ if(pending)return
+ showTransfer(false)
+ const t=$('target');t.replaceChildren(new Option('建立副本（保留現有 Bot）',''))
+ for(const k of Object.keys(roles))if(current.editable[k])t.add(new Option('更新 · '+name(k)+' · '+k,k))
+ previewBot()
+}
+async function previewBot(){
+ const v=++previewVersion,k=$('target').value
+ $('installBot').disabled=true;$('installBot').textContent=k?'確認更新':'建立副本'
+ $('previous').hidden=!k;$('shareMsg').textContent=$('before').textContent=$('after').textContent=''
+ received='';reviewedRevision=''
+ try{
+ if(k){const d=await api('template',{ID:k});if(v!==previewVersion)return;reviewedRevision=d.revision;$('before').textContent=d.text}
+ if(!$('pasteBot').value.trim())return
+ const pkg=JSON.parse($('pasteBot').value)
+ if(pkg?.format!=='waddle-bot-v1'||typeof pkg.prompt!=='string'||Object.keys(pkg).length!==2)throw Error('請使用 Waddle 分享檔或完整分享碼。')
+ const text=await api('check-template',{Text:pkg.prompt})
+ if(v!==previewVersion)return
+ received=text;$('after').textContent=text;$('installBot').disabled=false
+ }catch(e){if(v===previewVersion)$('shareMsg').textContent=e instanceof SyntaxError?'請貼上完整分享碼。':e.message}
+}
+$('botFile').onchange=async()=>{
+ const f=$('botFile').files[0];if(!f)return
+ $('pasteBot').value='';previewBot()
+ if(f.size>400000){$('shareMsg').textContent='分享檔過大。';return}
+ try{const text=await f.text();if($('botFile').files[0]!==f)return;$('pasteBot').value=text;previewBot()}catch{$('shareMsg').textContent='讀取失敗，請重新選檔。'}
+}
+$('pasteBot').oninput=()=>{$('botFile').value='';previewBot()}
+$('target').onchange=previewBot
+$('installBot').onclick=async()=>{
+ const k=$('target').value
+ if(!received||k&&!confirm('確定更新「'+name(k)+'」？將備份原指令並清空這個角色在本頁的對話。'))return
+ $('installBot').disabled=true
+ try{
+ const saved=await api('install-template',{ID:k,Text:received,Revision:reviewedRevision})
+ threads.delete(saved);$('search').value='';await load(saved);$('transfer').close();$('note').textContent=k?'已更新，原指令已備份。':'已建立副本，現在可以開始聊天。'
+ }catch(e){$('shareMsg').textContent=e.message}
+}
 </script></html>

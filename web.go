@@ -24,6 +24,7 @@ var entry = "ui"
 
 type chatTurn struct{ Question, Answer string }
 type request struct {
+	Revision string
 	gateway
 	Route    string
 	ID, Text string
@@ -115,6 +116,14 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		reply(v)
 		return
+	case "/template", "/check-template", "/install-template":
+		v, err := shareAction(r.URL.Path, q)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		reply(v)
+		return
 	case "/dismiss":
 		if e := os.WriteFile(marker, []byte("1"), 0600); e != nil {
 			http.Error(w, "無法儲存引導設定", 500)
@@ -123,8 +132,10 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(true)
 		return
 	case "/list":
+		editable := map[string]bool{}
 		roles := map[string]string{}
 		for id, s := range c.roles {
+			editable[id] = c.editable(id)
 			desc := hints[id]
 			if desc == "" {
 				desc = short(strings.Split(s, "\n")[0], 80)
@@ -137,7 +148,7 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			base, model = g.Base, g.Model
 		}
 		hasPi := piCheck() == nil
-		reply(map[string]any{"pi": hasPi, "roles": roles, "base": base, "model": model, "ready": model != "" || hasPi, "first": os.IsNotExist(err)})
+		reply(map[string]any{"pi": hasPi, "roles": roles, "editable": editable, "base": base, "model": model, "ready": model != "" || hasPi, "first": os.IsNotExist(err)})
 		return
 	case "/new":
 		if len([]rune(q.Text)) > 500 {

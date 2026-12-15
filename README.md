@@ -7,7 +7,7 @@
 用 Pi 組成開發團隊，在終端機指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.4.6-orange)
+![Preview](https://img.shields.io/badge/preview-0.4.7-orange)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
@@ -15,7 +15,7 @@
 
 </div>
 
-**v0.4.6 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+**v0.4.7 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
 
 ## 第一次使用，從這裡開始
 
@@ -161,7 +161,15 @@ waddle chat api-coach
 
 直接編輯家目錄下的 `.waddle/bots/api-coach/SOUL.md`，下次啟動就會讀取新內容。ID 限 1–48 個字元，以小寫英文字母開頭，其餘可用小寫英文字母、數字與連字號。建立時會拒絕重名。
 
-**分享給同事**　先建立團隊 repo 的 bots 目錄，執行 `waddle export api-coach bots/api-coach`，審查後用 Git 提交。匯出會排除 MEMORY.md。舊版家目錄中的單檔角色仍可讀取。
+## 分享與更新 Bot
+
+1. 選好角色，按「分享目前 Bot」。逐行檢查指令，刪除或改寫遮罩及公司機密，勾選確認後複製分享碼或下載 waddle-bot.json。
+2. 同事點「匯入 Bot」，貼上分享碼或選檔。先讀完指令，確認來源可信，再按「建立副本」。匯入不會執行指令。
+3. 想沿用自己的 Bot，改選「更新」並比對新舊內容。確認後只替換 SOUL.md，保留模型及 MEMORY.md，舊版放在同一角色資料夾內的 .previous-*.bak。更新會清空本頁該角色的對話。內建、單檔及有獨立技能的角色只能另建副本。
+
+分享碼是可讀的 JSON，僅含格式與角色指令。技能會合併成文字。私人筆記、聊天、帳戶設定和模型不會打包，收件人使用自己的模型。常見金鑰、網址、信箱等會遮罩，仍須自行檢查人名、帳密和商業機密。請勿分享整個角色資料夾。此過濾只適用網頁分享，CLI 匯出須另外人工審查。
+
+**透過 Git 分享給同事**　先建立團隊 repo 的 bots 目錄，執行 `waddle export api-coach bots/api-coach`，審查後用 Git 提交。匯出會排除 MEMORY.md。舊版家目錄中的單檔角色仍可讀取。
 
 ## 權限與疑難排解
 

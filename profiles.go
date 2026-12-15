@@ -55,7 +55,7 @@ func profile(dir string) (Profile, string, error) {
 		return p, "", fmt.Errorf("missing SOUL.md in %s", dir)
 	}
 	for _, s := range p.Skills {
-		if !valid.MatchString(s) {
+		if !valid.MatchString(s) || s == "memory" {
 			return p, "", fmt.Errorf("invalid skill")
 		}
 		v, e := readText(filepath.Join(dir, s+".md"))
