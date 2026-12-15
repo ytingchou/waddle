@@ -7,7 +7,7 @@
 用 Pi 組成開發團隊，在終端機指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.4.9-orange)
+![Preview](https://img.shields.io/badge/preview-0.5.0-orange)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
@@ -15,7 +15,7 @@
 
 </div>
 
-**v0.4.9 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+**v0.5.0 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
 
 ## 第一次使用，從這裡開始
 
@@ -28,7 +28,7 @@
 
 兩版都不需要安裝 Go、Herdr 或背景 Worker。Linux 需有圖形桌面、預設瀏覽器與 xdg-open 或 gio。若檔案管理員不允許直接啟動，請在解壓目錄執行 `sh Install-Menu.sh`，再從應用程式選單開啟 Waddle Chat。免 sudo。純 SSH 主機請使用 CLI，網頁僅在本機開放。
 
-1. **先看示範**　選「整理會議」「寫週報」或「檢查程式」，不用 Pi 也可預覽預寫的回答。
+1. **先看示範**　點右上角「快速上手」，選「整理會議」「寫週報」或「檢查程式」，不用 Pi 也可預覽預寫的回答。
 2. **試問第一題**　點「帶入範例」，修改內容後按「送出」。可沿用 Pi，或先依下方說明直連公司模型。
 3. **建立自己的 Bot**　點「建立我的 Bot」，選會議助理、英文潤稿或技術教練，再按「建立並開始聊天」。
 
@@ -36,7 +36,7 @@
 
 若想改用 LiteLLM，點「設定 LiteLLM 連線」或上方「模型」→「設定 LiteLLM 直連」，填入 IT 提供的 HTTPS API 根網址（如 https://ai.example.com/v1）與個人 API Key。點「取得模型清單」選擇模型，或手動輸入代號。按「測試並使用」會送出一次 Ping，可能計費。成功後即可聊天，不需 Pi。切換連線會清空對話，保留草稿。金鑰僅保留在本機服務記憶體，關閉分頁不等於登出。用完請點「模型」→「中斷直連」或「切回本機 Pi」。重啟需重填。
 
-首次引導可略過，右上角「快速上手」隨時可重看。[一頁操作說明](QUICKSTART.txt)
+右上角「快速上手」隨時可重看。[一頁操作說明](QUICKSTART.txt)
 
 ### 從原始碼安裝
 
@@ -49,7 +49,21 @@
 - 選擇「通用助理」即可直接提問，或點「建立我的 Bot」輸入一句中文職責。
 - 中文選字時 Enter 不送出。桌機 Shift + Enter 換行，觸控裝置按「送出」。
 - 可複製回答、停止生成、新開對話。切換角色會保留各自的對話和草稿，重新整理頁面就會清除。
-- 網頁版是純問答。背景派工、開發授權和驗收請用終端機控制台。[使用及隱私說明](GUIDE.md)
+- 網頁聊天不執行工具。背景派工及程式修改授權請用終端機控制台。[使用及隱私說明](GUIDE.md)
+
+## Web 首頁與瓦豆
+
+- 在首頁輸入 Waddle 問題，先比對本機常見問答。點「詢問模型」才會將問題、最近三次追問與隨附使用文件交給目前模型。瓦豆看不到電腦或實際錯誤，請移除金鑰與個資後再描述問題。
+- 選擇角色，按「收藏」放到首頁。「教 Bot」會將你確認的偏好套用到該角色今後的 Web 問答，清空再儲存即可移除。偏好不進入分享檔，切換模型後仍會套用。
+- 用「文字檔」把 UTF-8 文件加入草稿，連同問題最多 12,000 字元。按「接力」讓另一位 Bot 複核原問題與首位回答的前 12,000 個字元，共兩次模型請求。
+- 「儲存」會將完整對話以未加密方式寫入本機 ~/.waddle/tasks.db。從「已存對話」搜尋、接續或刪除。每次儲存都是獨立副本，只列最新 100 筆符合資料。未儲存內容重新整理後消失。
+- 「待處理」列出最近 100 筆待辦與進行中工作，可拒絕、取消排隊或接受已檢查的成果。畫面僅顯示摘要，完整檢查與程式修改授權請使用 CLI。
+
+## 外部 Coding Agent
+
+從左側「外部 Agent 技能」下載 SKILL.md，或使用隨附的 skills/waddle/SKILL.md。把解壓後的 bin 加到 PATH，將 waddle 技能資料夾放到外部 Agent 的技能目錄，再重新載入技能。先要求 Agent 執行 waddle version、waddle doctor、waddle list，確認可用後才委派。CLI 模型呼叫需要本機 Pi，無法沿用 Web 的暫時 LiteLLM 金鑰。
+
+[外部 Agent 使用規範](skills/waddle/SKILL.md)
 
 ### 終端機版快捷鍵
 

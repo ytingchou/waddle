@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- Web 首頁、瓦豆、收藏、偏好、已存對話、文字檔、兩人接力與待處理工作。
+- LiteLLM 串流、Pi 逐段轉送與基本 Markdown 顯示。免安裝包附 CLI 與外部 Agent Skill。
+
 ## 0.4.9
 
 - 團隊市集支援私有 Azure Repos 與 GitLab，沿用本機 Git 認證，斷線可在原頁預覽上次目錄。

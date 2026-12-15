@@ -62,6 +62,17 @@ func (g gateway) call(ctx context.Context, path string, payload, result any) err
 	case 429:
 		return errors.New("已達用量或頻率限制，請稍後再試。")
 	}
+	if fn, ok := result.(func(string)); ok && res.StatusCode == 200 {
+		if strings.Contains(res.Header.Get("Content-Type"), "text/event-stream") {
+			return deltas(res.Body, fn)
+		}
+		var out struct{ Choices []struct{ Message message } }
+		if json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&out) != nil || len(out.Choices) == 0 {
+			return errors.New("模型未回傳文字。")
+		}
+		fn(out.Choices[0].Message.Content)
+		return nil
+	}
 	if res.StatusCode != 200 || json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(result) != nil {
 		return errors.New("回應異常，請確認服務支援 OpenAI 相容 API。")
 	}
@@ -77,6 +88,9 @@ func (g gateway) chat(ctx context.Context, role string, q request) (string, erro
 		msgs = append(msgs, message{"user", short(h.Question, 1500)}, message{"assistant", short(h.Answer, 3500)})
 	}
 	msgs = append(msgs, message{"user", q.Text})
+	if q.emit != nil {
+		return "", g.call(ctx, "/chat/completions", map[string]any{"model": g.Model, "messages": msgs, "stream": true}, q.emit)
+	}
 	var out struct{ Choices []struct{ Message message } }
 	if e := g.call(ctx, "/chat/completions", map[string]any{"model": g.Model, "messages": msgs, "stream": false}, &out); e != nil {
 		return "", e

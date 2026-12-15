@@ -41,13 +41,137 @@
 #market small{display:block;margin:5px 0}
 #offers section{border-top:1px solid #dfeae8;padding:15px 0}
 #marketBtn{color:#096854;background:#e3f1ed;margin-top:5px}
+:root{--t:#6155d5;--ink:#252641;--muted:#676b86;--line:#e6e6f0;--lav:#ebe9ff}
+[hidden]{display:none!important}
+body{background:#fcfcff;color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;-webkit-font-smoothing:antialiased}
+button{transition:background .15s,box-shadow .15s;padding:8px 12px;font-size:14px;font-weight:500;border-radius:10px}
+button:hover{background:#e9e9f6}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #a6a0fc}
+.primary,.primary:hover{background:var(--t);box-shadow:0 3px 8px #564cc426;color:white}.primary:hover{background:#5146c2}
+small,.sub{color:var(--muted)}
+aside{background:linear-gradient(160deg,#f4f3fc,#f3f5fb);padding:19px 15px;width:248px;border-color:var(--line);overflow:auto}
+.brand{display:flex;align-items:center;gap:9px;padding:0 8px;margin:1px 0 22px;font-size:21px}
+.brand b{display:grid;place-items:center;background:linear-gradient(145deg,#9386ff,#5141c8);font:bold 21px system-ui;width:34px;height:34px;padding:0;margin:0;border-radius:11px;box-shadow:0 3px 5px #5d4cea33}
+.brand #hide{margin-left:auto;order:3}
+aside>button,#roles button{display:flex;align-items:center;gap:11px;text-align:left;color:#484b65}
+#marketBtn{background:transparent;color:#484b65;margin:0}
+#marketBtn:hover,#roles button:hover{background:#e8e9f8}
+#roles{min-height:94px}
+#roles button{font-size:14px;padding:8px 10px;margin:1px 0}
+#roles .on,body.atHome #homeBtn{background:#e3e0fc;color:#5144c3;font-weight:650}
+#roles button:before{content:attr(data-icon);display:inline-grid;place-items:center;margin-right:10px;color:#635eb1;font:bold 13px system-ui;width:23px;height:23px;border-radius:8px;background:white;border:1px solid #dddff0}
+#add{margin:12px 0;justify-content:center;color:white}
+#search{font-size:14px;border:1px solid #e1e2ef;border-radius:10px;background:#ffffffbc;padding:7px 12px;margin:4px 0 10px}
+#sharing{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}#sharing button,#agentBtn{font-size:13px;color:#595c78}
+header{background:#ffffffb8;border-color:var(--line);padding:12px 3%;min-height:62px}
+header button{font-size:13px;color:#565970}
+#title{font-size:16px}
+#settings{background:#efeff9;color:#524d90}
+body.atHome #backHome{display:none}#backHome{color:var(--t)}#home{flex:1;overflow:auto;padding:4vh 5% 35px;background:linear-gradient(#f9f9fe,#fff)}
+.canvas{max-width:900px;margin:auto}
+.hero{display:flex;align-items:center;gap:2%;padding:6px 4% 30px;background:radial-gradient(ellipse at 15% 5%,#fff1df,transparent 55%),linear-gradient(112deg,#f2e8ff,#e3e5ff 60%,#dbf2ff);border-radius:26px}
+#penguin{width:30%;max-width:220px;flex:none}
+.hero small{color:#635aab;font-size:12px;font-weight:700;letter-spacing:.09em}
+.hero h1{margin:6px 0;font-size:clamp(26px,3vw,38px);line-height:1.32;letter-spacing:-1px}
+.hero p{color:#515570;margin:0}
+.askBox{position:relative;background:white;margin:-27px 4% 28px;padding:12px 17px 15px;border-radius:19px;box-shadow:0 10px 28px #3733690c,0 2px 5px #28214c06;border:1px solid #e9e8f5}
+#helpForm{display:flex;gap:6px;align-items:center}
+#helpForm input{padding:10px 5px;min-width:0}
+#helpForm button{font:23px/1 system-ui;height:36px;width:36px;flex:none;padding:0;border-radius:50%}
+#suggest{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+#suggest button,#helpActions button{background:#f5f5fc;border:1px solid #eeeef7;color:#555777;padding:5px 10px;font-size:13px;border-radius:16px}
+#suggest button:hover,#helpActions button:hover{background:#e9e6ff}
+#helpResult{border-top:1px solid var(--line);margin-top:13px;padding-top:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+#helpActions button{color:var(--t);margin:9px 6px 0 0}
+.rowHead{display:flex;align-items:center;justify-content:space-between;margin:22px 0 11px}
+h3{margin:0;font-size:17px}
+.rowHead button{color:var(--t);padding:6px 0}
+#quickBots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+#quickBots button,#activity,.sheetItem{min-width:0;padding:18px;border:1px solid var(--line);border-radius:17px;background:white;text-align:left;box-shadow:0 3px 9px #28214c04;overflow-wrap:anywhere}
+#quickBots button:hover{box-shadow:0 5px 20px #5446cb14;border-color:#bdb7fe}
+#quickBots i{font:600 18px system-ui;color:#6253c7;border-radius:12px;width:39px;height:39px;display:grid;place-items:center;background:#eeeaff;margin-bottom:12px}
+#quickBots button:nth-child(2) i{color:#168175;background:#dcf6ef}
+#quickBots button:nth-child(3) i{color:#b36629;background:#fff0dc}
+#quickBots b,#quickBots small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#quickBots b{font-size:16px;margin-bottom:4px}
+#activity{display:flex;align-items:center;gap:15px;color:#525571;font-size:14px}
+#activity b{color:var(--t);font-size:20px}
+#panel{width:min(590px,94vw);max-width:94vw;max-height:88dvh;overflow:auto}
+dialog{box-shadow:0 22px 85px #19184329}dialog::backdrop{background:#20203b52;backdrop-filter:blur(5px)}
+#panelHeading{font-size:18px;overflow-wrap:anywhere}
+.sheetItem{margin:10px 0;padding:13px}
+.sheetItem pre,article pre{background:#f3f4fa;white-space:pre-wrap;padding:11px;border-radius:11px;overflow-wrap:anywhere}
+#panelErr{color:#ab3d28}
+#panelBody input,#panelBody select{width:100%;background:#f4f4fb;border:1px solid var(--line);border-radius:10px;padding:9px;font:inherit;margin:9px 0}
+#panelBody small{display:block}
+#panelBody button{color:#534ac5}
+#panelBody button.primary{color:white}
+#log{background:white}
+#log article div{background:#efedff}
+article button{color:var(--t)}
+article code{background:#f0effb;border-radius:5px;padding:2px 5px}
+.compose:focus-within{border-color:#aaa1ff;box-shadow:0 0 0 4px #f1eeff}
+#tools{display:flex;gap:4px;flex-wrap:wrap}
+#tools button{padding:5px 8px;font-size:13px;color:#5c6083}
+#tools button:hover{background:var(--lav)}
+#tools button:disabled{opacity:.4}
+body.atHome :is(#log,footer,#reset){display:none}
+body:not(.atHome) #home{display:none}
+@media(max-width:740px){aside{height:100dvh;z-index:4;box-shadow:5px 0 45px #21194136}header{padding:8px;gap:2px;min-height:52px}header button{padding:7px;font-size:13px}#title{font-size:14px}#home{padding:16px 4%}#quickBots{gap:8px}#quickBots button{padding:12px}#quickBots b{font-size:14px}.hero p{font-size:13px}.hero h1{font-size:23px}.hero small{font-size:10px}.hero{padding:18px 8px 40px}#penguin{width:33%}.askBox{margin:-25px 8px 12px;padding:10px}#suggest button{font-size:12px;padding:5px}#quickBots small{display:none}#activity{gap:7px;flex-wrap:wrap}#tools button{padding:4px 6px}}
+#empty{overflow-wrap:anywhere}
+#panelBody button{overflow-wrap:anywhere;max-width:100%}
+#panelErr:empty{display:none}
+#guide .intro{background:#f2efff}
+#tour{color:var(--t)}
+#log{min-height:0}
+#empty>button{color:var(--t)}
+@media(max-width:480px){header button,#tour{font-size:12px;padding:6px 4px}#log{padding:18px}#empty{padding-top:12px}footer>small{font-size:11px}.hero p{font-size:12px}#text{max-height:20dvh}}
 </style>
-<aside><div class="brand"><button id="hide">關閉</button><b>W</b>Waddle</div><button id="add" class="primary">＋　建立我的 Bot</button><button id="marketBtn">團隊 Bot 市集</button><div id="sharing"><button id="shareBot">分享目前 Bot</button><button id="importBot">匯入 Bot</button></div><input id="search" placeholder="搜尋角色或專長" aria-label="搜尋角色"><div id="roles"></div><small>角色保存在這台電腦</small></aside>
-<main><header><button id="menu">角色</button><strong id="title">Waddle</strong><button id="settings">模型</button><button id="tour">快速上手</button><button id="reset">新對話</button></header>
+<body class="atHome"><aside><div class="brand"><button id="hide">關閉</button><b>W</b>Waddle</div><button id="homeBtn">⌂　首頁</button><button id="jobsBtn">☷　待處理</button><button id="historyBtn">◷　已存對話</button><button id="add" class="primary">＋　建立我的 Bot</button><button id="marketBtn">團隊 Bot 市集</button><input id="search" placeholder="搜尋角色或專長" aria-label="搜尋角色"><div id="roles"></div><div id="sharing"><button id="shareBot">分享目前 Bot</button><button id="importBot">匯入 Bot</button></div><button id="agentBtn">⌘　外部 Agent 技能</button></aside>
+<main><header><button id="menu">選單</button><button id="backHome">首頁</button><strong id="title">Waddle</strong><button id="settings">模型</button><button id="tour">快速上手</button><button id="reset">新對話</button></header><section id="home">
+<div class="canvas">
+<section class="hero">
+<svg id="penguin" viewBox="0 0 230 202" role="img" aria-label="揮手的小企鵝瓦豆">
+<defs>
+<radialGradient id="ink" cx=".36" cy=".16" r=".85"><stop stop-color="#58608b"/><stop offset=".75" stop-color="#262c54"/><stop offset="1" stop-color="#161c40"/></radialGradient>
+<radialGradient id="snow" cx=".5" cy=".36" r=".7"><stop stop-color="white"/><stop offset=".7" stop-color="#fffaf5"/><stop offset="1" stop-color="#c4c8e9"/></radialGradient>
+<linearGradient id="plum" x2=".3" y2="1"><stop stop-color="#b0a8ff"/><stop offset="1" stop-color="#6451da"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffda78"/><stop offset="1" stop-color="#f18b3d"/></linearGradient>
+<path id="spark" d="M0-11Q1-1 9 0Q1 1 0 11Q-1 1-9 0Q-1-1 0-11"/>
+</defs>
+<ellipse cx="116" cy="184" rx="72" ry="9" fill="#8781c1" opacity=".18"/>
+<g fill="url(#gold)"><ellipse cx="86" cy="178" rx="22" ry="9" transform="rotate(-9 86 178)"/><ellipse cx="143" cy="178" rx="22" ry="9" transform="rotate(9 143 178)"/></g>
+<path fill="url(#ink)" d="M62 104Q38 122 44 150Q54 162 73 132M161 115C194 110 194 70 205 82Q219 121 167 147"/>
+<path fill="url(#ink)" d="M56 93C48 42 82 25 114 25C152 25 178 53 173 96C190 156 165 179 113 179C65 179 38 151 56 93"/>
+<ellipse fill="url(#snow)" cx="114" cy="143" rx="44" ry="34"/>
+<g transform="rotate(-6 111 79)">
+<path fill="url(#snow)" d="M111 62C89 34 57 58 62 90C66 117 95 119 113 119C153 119 171 105 165 76C161 53 133 40 111 62"/>
+<g fill="#272442"><ellipse cx="90" cy="82" rx="6" ry="8"/><ellipse cx="136" cy="82" rx="6" ry="8"/></g>
+<g fill="white"><circle cx="88" cy="79" r="2"/><circle cx="134" cy="79" r="2"/></g>
+<g fill="#ffbdb1"><ellipse cx="79" cy="94" rx="9" ry="5"/><ellipse cx="147" cy="94" rx="9" ry="5"/></g>
+<path fill="url(#gold)" d="M101 91Q112 80 124 91Q113 107 101 91"/>
+</g>
+<path fill="url(#plum)" d="M138 119Q144 151 163 160L177 150Q162 134 157 113Z"/>
+<path d="M59 106Q109 129 169 106Q180 110 172 124Q122 151 55 124Q48 114 59 106" fill="url(#plum)"/>
+<path d="M66 113Q103 130 145 119" fill="none" stroke="white" stroke-opacity=".46" stroke-width="3" stroke-linecap="round"/>
+<use href="#spark" x="32" y="69" fill="#ffb43c"/><use href="#spark" x="184" y="34" fill="#9883fc"/><use href="#spark" x="199" y="155" fill="#fff"/>
+<g fill="none" stroke="#9482ee" stroke-width="4" stroke-linecap="round"><path d="M205 68l6-9M214 77l9-4"/></g>
+</svg>
+<div><small>WADDLE　/　使用小幫手</small><h1>嗨，我是瓦豆！</h1><p>不知道從哪開始？問我怎麼用 Waddle。</p></div>
+</section>
+<div class="askBox"><form id="helpForm"><input id="askHelp" maxlength="1600" placeholder="例如，怎麼建立自己的週報 Bot？" aria-label="詢問瓦豆"><button class="primary" aria-label="送出問題">↑</button></form>
+<div id="suggest"><button>如何建立 Bot？</button><button>怎麼連接 Pi？</button><button>如何分享 Bot？</button></div>
+<div id="helpResult" hidden><div id="helpAnswer" role="status"></div><div id="helpActions"></div></div></div>
+<div class="rowHead"><h3 id="quickTitle">常用助理</h3><button id="seeAll">所有 Bot　›</button></div>
+<div id="quickBots"></div>
+<div class="rowHead"><h3>工作動態</h3><button id="seeJobs">查看待辦　›</button></div>
+<section id="activity"></section>
+</div></section>
+<dialog id="panel"><div class="bar"><strong id="panelHeading"></strong><button id="closePanelBtn">關閉</button></div><section id="panelBody"></section><p role="alert" id="panelErr"></p></dialog>
+
 <section id="log" aria-live="polite"></section>
-<footer><div id="note" role="status"></div><div class="compose"><textarea id="text" rows="2" maxlength="12000" placeholder="輸入問題，或貼上想整理的內容…" aria-label="輸入問題"></textarea>
+<footer><div id="note" role="status"></div><div id="tools"><button id="pin">☆ 收藏</button><button id="teach">教 Bot</button><button id="saveChat">儲存</button><button id="attach">文字檔</button><input id="fileText" type="file" hidden><button id="relay">接力</button></div><div class="compose"><textarea id="text" rows="2" maxlength="12000" placeholder="輸入問題，或貼上想整理的內容…" aria-label="輸入問題"></textarea>
 <div class="bar"><small id="hint">Enter 送出 · Shift + Enter 換行</small><button class="primary" id="send">送出 ↑</button></div></div>
-<small>純對話 · 最近 6 輪對話（限長）會傳給目前模型 · 關閉分頁後不保留對話</small></footer></main>
+<small>純對話 · 最近 6 輪對話（限長）會傳給目前模型 · 只保留手動儲存的副本</small></footer></main>
 <dialog id="market" aria-labelledby="marketHeading">
 <div class="bar"><h2 id="marketHeading">團隊 Bot 市集</h2><button id="marketClose">關閉</button></div>
 <details id="originBox"><summary>設定團隊來源</summary>
@@ -131,33 +255,45 @@ function list(){
  const q=$('search').value.toLowerCase(),box=$('roles');box.replaceChildren()
  for(const k of [...new Set(['assistant',...Object.keys(roles).filter(k=>!Object.hasOwn(labels,k)),...Object.keys(labels)])]){
  if(!Object.hasOwn(roles,k)||!(k+name(k)+roles[k]).toLowerCase().includes(q))continue
- let b=el(box,'button',name(k),()=>select(k));b.title=k+' · '+roles[k];b.className=k===id?'on':'';b.disabled=!!pending
+ let b=el(box,'button',name(k),()=>select(k));b.title=k+' · '+roles[k];b.dataset.icon=deskData.Bots[k]?.Star?'★':symbols[k]||'✦';b.className=!homeMode()&&k===id?'on':'';b.disabled=!!pending
  }
  if(!box.children.length)box.textContent='找不到角色，可以在上方建立。'
 }
 function grow(){input.style.height='auto';input.style.height=input.scrollHeight+'px'}
-function select(k){drafts.set(id,input.value);id=k;input.value=drafts.get(k)||'';side.classList.remove('open');$('title').textContent=name(k);$('note').textContent=ready?'':'點「模型」連接 LiteLLM，或用「快速上手」體驗離線範例。';list();render();grow();input.focus()}
+function select(k){if(pending)return;document.body.classList.remove("atHome");drafts.set(id,input.value);id=k;input.value=drafts.get(k)||'';side.classList.remove('open');$('title').textContent=name(k);$('note').textContent=ready?'':'點「模型」連接 LiteLLM，或用「快速上手」體驗離線範例。';drawHome();list();render();grow();input.focus()}
 function render(){
  log.replaceChildren()
  let turns=threads.get(id)||[]
  if(!turns.length&&!pending){
- const box=el(log,'div','');box.id='empty';el(box,'small','WADDLE   /   '+(roles[id]||''));el(box,'h1',id==='assistant'?'今天想一起完成什麼？':'想先處理哪件事？')
+ const box=el(log,'div','');box.id='empty';el(box,'small','WADDLE   /   '+(roles[id]||''));el(box,'h1',id==='assistant'?'今天想一起完成什麼？':name(id).slice(0,32))
+ const detail=el(box,'small','')
+ const jobs=deskData.Jobs.filter(j=>j.Bot.split(',').includes(id))
+ const saved=deskData.Saved.filter(s=>s.Bot===id)
+ detail.textContent='工作 '+jobs.length+' 件　·　已存對話 '+saved.length+' 則　·　'+(deskData.Bots[id]?.Note?'已套用個人偏好':'可用「教 Bot」設定偏好')
+ if(jobs.length)el(box,'button','查看工作',()=>$('jobsBtn').click())
+ if(saved.length)el(box,'button','接續對話',()=>$('historyBtn').click())
  const chips=el(box,'div','');chips.id='chips'
  for(const s of ['幫我整理重點','幫我檢查以下內容','給我一個實際範例'])el(chips,'button',s,()=>{input.value=s+'\n'+input.value;grow();input.focus()})
  }
- for(const t of turns){const a=el(log,'article','');el(a,'div',t.Question);a.append(document.createTextNode(t.Answer));el(a,'button','複製回答',async e=>{try{await navigator.clipboard.writeText(t.Answer);e.target.textContent='已複製'}catch{e.target.textContent='請選取文字複製'}})}
- if(pending){const a=el(log,'article','');el(a,'div',input.value);el(a,'small','正在回覆…')}
+ for(const t of turns){const a=el(log,'article','');el(a,'div',t.Question);markdown(a,t.Answer);el(a,'button','複製回答',async e=>{try{await navigator.clipboard.writeText(t.Answer);e.target.textContent='已複製'}catch{e.target.textContent='請選取文字複製'}})}
+ if(pending){const a=el(log,'article','');el(a,'div',input.value);el(a,'small','正在回覆…').id='partial'}
  log.scrollTop=log.scrollHeight
 }
 async function send(){
  if(pending){pending.abort();return}
  let text=input.value.trim();if(!text||composing)return
- if(!ready){openSetup();return}
- pending=new AbortController();input.readOnly=true;$('send').textContent='停止';$('note').textContent='';$('tour').disabled=$('reset').disabled=$('add').disabled=true;list();render()
- try{let turns=threads.get(id)||[],answer=await api('ask',{Route:route,ID:id,Text:text,History:turns.slice(-6).map(t=>({Question:t.Question.slice(0,3000),Answer:t.Answer.slice(0,7000)}))},pending.signal)
+ const next=relay;relay='';if(!ready){openSetup();return}
+ pending=new AbortController();lockNav(true);input.readOnly=true;$('send').textContent='停止';$('note').textContent='';$('tour').disabled=$('reset').disabled=$('add').disabled=true;list();render()
+ try{let turns=threads.get(id)||[],answer=await liveAnswer({Route:route,ID:id,Text:text,History:turns.slice(-6).map(t=>({Question:t.Question.slice(0,3000),Answer:t.Answer.slice(0,7000)}))},pending.signal)
+ if(next){
+ const first=answer
+ try{const second=await liveAnswer({Route:route,ID:next,Text:'請複核以下工作並提出修正建議。原問題：'+text+'\n第一位助理的回答：'+first.slice(0,12000)},pending.signal)
+ answer='### '+name(id)+'\n'+first+'\n### '+name(next)+'\n'+second
+ }catch(e){answer=first+'\n第二輪未完成：'+e.message}
+ }
  turns.push({Question:text,Answer:answer});threads.set(id,turns);input.value='';grow()}
  catch(e){$('note').textContent=e.message}
- finally{pending=null;input.readOnly=false;$('send').textContent='送出 ↑';$('tour').disabled=$('reset').disabled=$('add').disabled=false;list();render();input.focus()}
+ finally{pending=null;lockNav(false);input.readOnly=false;$('send').textContent='送出 ↑';$('tour').disabled=$('reset').disabled=$('add').disabled=false;list();render();input.focus()}
 }
 input.addEventListener('compositionstart',()=>{composing=true})
 input.addEventListener('compositionend',()=>{composing=false;ended=performance.now()})
@@ -211,7 +347,7 @@ async function configure(path){
  for(const m of response.sort())$('modelsList').add(new Option(m,m))
  $('modelsList').hidden=false;$('model').value=$('modelsList').value;return
  }
- threads.clear();$('key').value='';await load(id);$('setup').close()
+ const wasHome=homeMode();helpTurns=[];$('helpResult').hidden=true;threads.clear();$('key').value='';await load(id);if(wasHome)homePage();$('setup').close()
  $('note').textContent=route?'已連線 · '+current.model:ready?'已切回 Pi':'已中斷直連，可使用離線範例。'
  }catch(e){msg.textContent=e.message}finally{lock(false)}
 }
@@ -251,7 +387,7 @@ $('use').onclick=()=>{
  const [k,,,q]=examples[chosen]
  finish();select(k);input.value=input.value?input.value+'\n'+q:q;grow();input.focus()
 }
-api('list').then(d=>{syncModel(d);select(id);source=d.marketSource;checkMarket(source);if(d.first)guide()}).catch(e=>$('note').textContent=e.message)
+api('list').then(d=>{syncModel(d);homePage();source=d.marketSource;checkMarket(source)}).catch(e=>$('note').textContent=e.message)
 let previewVersion=0, reviewedRevision='', received=''
 function showTransfer(out){
  if(pending)return
@@ -425,4 +561,206 @@ $('marketSave').onclick=()=>{
 }
 $('marketDemo').onclick=()=>{originInputs('');checkMarket('',true)}
 $('refreshMarket').onclick=()=>checkMarket(source)
+let deskData={Bots:{},Saved:[],Jobs:[]},helpTurns=[],helplock=false
+const symbols={assistant:'✦',architect:'◇','jira-pm':'☷','weekly-reporter':'▤','code-reviewer':'✓','frontend-engineer':'‹›','python-engineer':'Py','java-engineer':'J','uiux-designer':'◈','airflow-engineer':'↝','verification-engineer':'◎',automation:'◷'}
+const homeMode=()=>document.body.classList.contains('atHome')
+function homePage(){
+ if(pending)return
+ document.body.classList.add('atHome');side.classList.remove('open');$('title').textContent='首頁';list();refreshDesk()
+}
+function drawHome(){
+ const pinned=Object.keys(roles).filter(k=>deskData.Bots[k]?.Star)
+ $('quickTitle').textContent=pinned.length?'我的收藏':'常用助理'
+ const box=$('quickBots');box.replaceChildren()
+ for(const k of pinned.length?pinned:['assistant','weekly-reporter','jira-pm']){
+ const b=el(box,'button','',()=>select(k));el(b,'i',symbols[k]||'✦');el(b,'b',name(k))
+ el(b,'small',({assistant:'提問、整理、一起想辦法','weekly-reporter':'把工作紀錄整理成週報','jira-pm':'拆解需求與驗收條件'})[k]||roles[k])
+ }
+ const act=$('activity');act.replaceChildren()
+ const wait=deskData.Jobs.filter(j=>!['queued','running'].includes(j.State)).length
+ for(const [label,n] of [['待處理',wait],['進行中',deskData.Jobs.length-wait],['已存對話',deskData.Saved.length]]){
+ el(act,'b',String(n));el(act,'span',label)
+ }
+ $('jobsBtn').textContent='☷　待處理'+(wait?'　'+wait:'')
+ $('shareBot').hidden=homeMode()
+ $('pin').textContent=deskData.Bots[id]?.Star?'★ 已收藏':'☆ 收藏'
+ $('teach').textContent=deskData.Bots[id]?.Note?'偏好已套用':'教 Bot'
+}
+async function refreshDesk(){
+ try{deskData=await api('desk');drawHome();list()}
+ catch(e){$('activity').textContent=e.message}
+}
+const sheet=$('panelBody')
+function panel(title){
+ side.classList.remove('open');$('panelHeading').textContent=title;sheet.replaceChildren();$('panelErr').textContent=''
+ if(!$('panel').open)$('panel').showModal()
+}
+function action(box,label,fn){
+ return el(box,'button',label,async e=>{
+ const b=e.currentTarget;b.disabled=true
+ try{await fn()}catch(err){$('panelErr').textContent=err.message;$('note').textContent=err.message}finally{b.disabled=false}
+ })
+}
+$('closePanelBtn').onclick=()=>$('panel').close()
+$('backHome').onclick=$('homeBtn').onclick=homePage
+$('seeAll').onclick=()=>{
+ panel('選擇助理')
+ const q=el(sheet,'input','');q.placeholder='搜尋名稱或專長'
+ const results=el(sheet,'section','')
+ q.oninput=()=>{results.replaceChildren();for(const k of Object.keys(roles))if((k+name(k)+roles[k]).toLowerCase().includes(q.value.toLowerCase())){
+ const item=el(results,'section','');item.className='sheetItem'
+ el(item,'button',name(k)+'　›',()=>{$('panel').close();select(k)});el(item,'small',roles[k])
+ }}
+ q.oninput();q.focus()
+}
+$('pin').onclick=async()=>{try{await api('desk',{Action:'star',ID:id});await refreshDesk()}catch(e){$('note').textContent=e.message}}
+$('teach').onclick=()=>{
+ panel('教 '+name(id))
+ el(sheet,'p','寫下希望它長期遵守的工作習慣。每次網頁問答都會傳給模型，分享 Bot 時會排除。請勿輸入機密。')
+ const note=el(sheet,'textarea','');note.rows=6;note.maxLength=1800;note.placeholder='例如，先給結論，再列負責人和期限。';note.value=deskData.Bots[id]?.Note||''
+ el(sheet,'button','清空內容',()=>note.value='')
+ action(sheet,'儲存偏好',async()=>{await api('desk',{ID:id,Action:'note',Text:note.value});await refreshDesk();$('panel').close();$('note').textContent=note.value.trim()?'下次提問會套用偏好。':'已清除偏好。'}).className='primary'
+}
+$('saveChat').onclick=async()=>{
+ const turns=threads.get(id)
+ if(!turns?.length){$('note').textContent='完成第一輪問答後即可儲存。';return}
+ if(!confirm('將完整對話（含已送出的附件文字）以未加密方式存到本機？'))return
+ try{await api('desk',{Action:'save',ID:id,History:turns});$('note').textContent='已儲存到「已存對話」。';refreshDesk()}catch(e){$('note').textContent=e.message}
+}
+$('historyBtn').onclick=()=>{
+ if(pending)return
+ panel('已存對話')
+ const search=el(sheet,'input','');search.placeholder='搜尋提問或回答'
+ const results=el(sheet,'section','')
+ let seq=0
+ async function find(){
+ const i=++seq
+ try{
+ const d=await api('desk',{Action:'find',Text:search.value});if(i!==seq)return
+ results.replaceChildren()
+ if(!d.Saved.length)el(results,'p','沒有符合的紀錄。聊天時按「儲存」可保留對話。')
+ for(const s of d.Saved){
+ const row=el(results,'section','');row.className='sheetItem'
+ el(row,'small',name(s.Bot)+' · '+new Date(s.Time.replace(' ','T')+'Z').toLocaleString());el(row,'p',s.Title)
+ action(row,'開啟並接續',async()=>{
+ if(!confirm('以此紀錄取代該 Bot 在本頁的對話？再次提問時會將最近六輪傳給目前模型。'))return
+ const turns=await api('desk',{Action:'read',Number:s.ID,ID:s.Bot})
+ threads.set(s.Bot,turns);$('panel').close();select(s.Bot)
+ })
+ action(row,'刪除',async()=>{if(confirm('刪除已存副本？')){await api('desk',{Action:'remove',Number:s.ID});await find();refreshDesk()}})
+ }
+ }catch(e){$('panelErr').textContent=e.message}
+ }
+ search.oninput=find;find()
+}
+$('jobsBtn').onclick=$('seeJobs').onclick=async()=>{
+ panel('待處理與進行中');await refreshDesk()
+ if(!deskData.Jobs.length)el(sheet,'p','目前沒有待辦。外部 Agent 或 CLI 提交的任務會出現在這裡。')
+ for(const j of deskData.Jobs){
+ const row=el(sheet,'section','');row.className='sheetItem'
+ el(row,'small','#'+j.ID+' · '+name(j.Bot)+' · '+({approval:'等待授權',review:'等待驗收',failed:'失敗',interrupted:'中斷',queued:'等待執行',running:'進行中'})[j.State]);el(row,'p',j.Goal)
+ if(j.Output)el(row,'pre',j.Output)
+ if(j.State==='approval')el(row,'small','程式修改需在 CLI 檢查專案與工具授權。')
+ if(j.State==='review')el(row,'small','請先檢查完整變更和驗證結果。接受不會合併程式碼。')
+ for(const [cmd,txt] of (j.State==='review'?[['accept','已驗收'],['reject','退回']]:j.State==='approval'?[['reject','拒絕']]:j.State==='queued'?[['cancel','取消任務']]:[])){
+ action(row,txt,async()=>{if(confirm(txt+' #'+j.ID+'？')){await api('desk',{Action:cmd,Number:j.ID});$('jobsBtn').click()}})
+ }
+ }
+}
+$('agentBtn').onclick=()=>{
+ panel('外部 Coding Agent')
+ el(sheet,'p','將 SKILL.md 放入外部 Agent 的技能目錄，例如 Pi 的 ~/.pi/agent/skills/waddle/SKILL.md。將解壓後的 bin 加入 PATH，再重新載入技能。')
+ el(sheet,'pre','waddle doctor\nwaddle list\nwaddle inbox')
+ action(sheet,'下載 SKILL.md',async()=>{
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([await api('skill')],{type:'text/markdown'}));link.download='SKILL.md';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+ }).className='primary'
+}
+$('attach').onclick=()=>$('fileText').click()
+$('fileText').onchange=async e=>{
+ const f=e.target.files[0],k=id;e.target.value='';if(!f)return
+ try{if(f.size>48000)throw Error()
+ const s=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+ if(s.includes('\0')||k!==id||pending||input.value.length+s.length+f.name.length+8>12000)throw Error()
+ input.value+='\n【'+f.name+'】\n'+s;grow();$('note').textContent='已加入文字，請確認內容後再送出。'
+ }catch{$('note').textContent='請選擇 UTF-8 文字，合計最多 12,000 字元。'}
+}
+const answers=[
+ [/更新|安裝.*市集|私有|azure|gitlab|市集/i,'選「團隊 Bot 市集」→「設定團隊來源」。私有庫使用 Git Clone 網址，需先在本機完成 Git 登入。展開「檢查指令與版本」可安裝或回復。','marketBtn'],
+ [/分享|匯入|傳給|同事/,'先選 Bot，再按「分享目前 Bot」，仔細檢查遮罩與機密後複製分享碼。同事點「匯入 Bot」，可以建立副本或更新自訂角色。','importBot'],
+ [/歷史|紀錄|記錄|儲存|保存|找回/,'聊天時按「儲存」建立本機副本。到「已存對話」搜尋或接續。未儲存的聊天關閉分頁後無法復原。','historyBtn'],
+ [/外部|skill|coding agent/i,'下載 SKILL.md 並讓外部 Agent 找到 bin 裡的 waddle。先執行 waddle doctor 和 waddle list。','agentBtn'],
+ [/pi|模型|連線|登入|key|lite|額度|回覆|連接|不能用/i,'如果桌面環境找得到 pi，就會沿用它的登入。也可以點「模型」設定 LiteLLM，填入 HTTPS 網址、金鑰與模型，按「測試並使用」。請勿在對話裡貼金鑰。','settings'],
+ [/記憶|教|偏好|忘記/,'選擇助理，按「教 Bot」編輯偏好。清空後儲存就能忘記。這些偏好只用於該 Bot 的網頁問答。','seeAll'],
+ [/待辦|工作|任務|排程/,'「待處理」可查看背景工作。排程助理能規劃排程，Web 尚未提供定時執行。','jobsBtn'],
+ [/接力|合作|群組|協作/,'打開助理，先輸入問題，按「接力」選下一位 Bot。第一位回答後會自動交給第二位複核，共兩次模型請求。','seeAll'],
+ [/附件|檔案|上傳/,'聊天時點「文字檔」，選 UTF-8 文件。文字會先放入輸入框讓你確認，按送出才會交給模型。','seeAll'],
+ [/建立|開一|新增|創建|創造|自訂|做一|怎麼用|開始/,'點「建立我的 Bot」，用一句話描述它的工作，例如「把每週開發紀錄整理成成果、風險與下週計畫」。按「建立並開始聊天」即可。','add']
+]
+async function helpMe(q,online=false){
+ if(helplock||!q)return
+ $('helpResult').hidden=false
+ const a=$('helpAnswer'),actions=$('helpActions');actions.replaceChildren()
+ const match=answers.find(([re])=>re.test(q))
+ if(!online){
+ a.textContent=match?match[1]:'我還沒找到完全符合的離線說明。可以先看快速上手，或讓模型依照 Waddle 文件回答。'
+ const dest=match?.[2]||'tour'
+ el(actions,'button',$(dest).textContent.trim()+' ›',()=>$(dest).click())
+ }else{
+ if(!ready){openSetup();return}
+ helplock=true;a.textContent='瓦豆正在查閱使用指南…'
+ try{
+ const answer=await api('ask',{HelpBot:true,Route:route,ID:'assistant',Text:q,History:helpTurns.slice(-3)})
+ helpTurns.push({Question:q,Answer:answer});a.textContent=answer
+ }catch(e){a.textContent=e.message}finally{helplock=false}
+ }
+ el(actions,'button',ready?'詢問模型（含近三次追問）':'連接模型',()=>helpMe($('askHelp').value.trim(),true))
+}
+$('helpForm').onsubmit=e=>{e.preventDefault();helpMe($('askHelp').value.trim())}
+for(const b of $('suggest').children)b.onclick=()=>{$('askHelp').value=b.textContent;helpMe(b.textContent)}
+function markdown(parent,text){
+ for(const [i,block] of text.split('```').entries()){
+ if(i%2){el(parent,'pre',block.replace(/^[\w+-]*\n/,''));continue}
+ for(const line of block.split('\n')){
+ const tag=/^#{1,4} /.test(line)?'h3':'span',node=el(parent,tag,'')
+ for(const bit of line.replace(/^#{1,4} /,'').replace(/^[-*] /,'• ').split(/(\*\*[^*]+\*\*|`[^`]+`)/g)){
+ if(bit.startsWith('**'))el(node,'b',bit.slice(2,-2));else if(bit.startsWith('`'))el(node,'code',bit.slice(1,-1));else node.append(document.createTextNode(bit))
+ }
+ parent.append('\n')
+ }
+ }
+}
+let relay=''
+$('relay').onclick=()=>{
+ if(!ready){openSetup();return}
+ if(!input.value.trim()){$('note').textContent='先輸入要交給兩位助理的工作。';input.focus();return}
+ panel('兩位 Bot 接力')
+ el(sheet,'p','先由「'+name(id)+'」回答，再將原問題與前一份回答交給所選助理複核。會使用兩次模型額度。')
+ const pick=el(sheet,'select','')
+ for(const k of Object.keys(roles))if(k!==id)pick.add(new Option(name(k),k))
+ action(sheet,'開始接力',async()=>{$('panel').close();relay=pick.value;await send()}).className='primary'
+}
+
+function lockNav(lock){
+ for(const b of document.querySelectorAll('#tools button,aside>button,#sharing button,#settings,#backHome'))b.disabled=lock
+}
+async function liveAnswer(data,signal){
+ const r=await fetch('/ask',{method:'POST',headers:{'X-Waddle':token,'Content-Type':'application/json'},body:JSON.stringify({...data,Stream:true}),signal})
+ if(!r.ok)throw Error(await r.text())
+ if(!r.headers.get('content-type')?.includes('ndjson'))return r.json()
+ const reader=r.body.pipeThrough(new TextDecoderStream()).getReader()
+ let answer='',buffer=''
+ while(true){
+ const {value,done}=await reader.read()
+ if(done)throw Error('回覆中斷，請重試。')
+ buffer+=value
+ const lines=buffer.split('\n');buffer=lines.pop()
+ for(const line of lines){
+ const part=JSON.parse(line)
+ if(part.error)throw Error(part.error)
+ if(part.done)return answer
+ answer+=part.text
+ }
+ if($('partial')){$('partial').textContent=answer;log.scrollTop=log.scrollHeight}
+ }
+}
 </script></html>

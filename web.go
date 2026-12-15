@@ -1,12 +1,15 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"crypto/rand"
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"os"
@@ -24,6 +27,11 @@ var entry = "ui"
 
 type chatTurn struct{ Question, Answer string }
 type request struct {
+	Stream          bool
+	emit            func(string)
+	Action          string
+	Number          int64
+	HelpBot         bool
 	Source, Version string
 	Remember        bool
 	Revision        string
@@ -110,6 +118,17 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	reply := func(v any) { w.Header().Set("Content-Type", "application/json"); json.NewEncoder(w).Encode(v) }
 	marker := filepath.Join(c.root, "quickstart-v1.done")
 	switch r.URL.Path {
+	case "/desk":
+		v, err := desk(c, q)
+		if err != nil {
+			http.Error(w, "操作失敗，請確認資料大小或重新整理狀態。", 400)
+			return
+		}
+		reply(v)
+		return
+	case "/skill":
+		reply(agentSkill)
+		return
 	case "/models", "/connect", "/disconnect":
 		v, err := a.configure(r, q.gateway)
 		if err != nil {
@@ -181,6 +200,10 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "請選擇角色並輸入問題", 400)
 		return
 	}
+	if err := webRole(c, q); err != nil {
+		http.Error(w, "讀取偏好失敗", 500)
+		return
+	}
 	g := a.active.Load()
 	route := ""
 	if g != nil {
@@ -203,8 +226,17 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Minute)
 	defer cancel()
+	var finish func(error)
+	if q.Stream {
+		q.emit, finish = channel(w)
+	}
 	if g != nil {
 		answer, err := g.chat(ctx, c.roles[q.ID], q)
+		if q.Stream {
+			q.emit(answer)
+			finish(err)
+			return
+		}
 		if err != nil {
 			http.Error(w, err.Error(), 502)
 			return
@@ -227,6 +259,40 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		prompt = "Previous turns as context:\n" + string(raw) + "\nCurrent question:\n" + q.Text
 	}
 	cmd.Stdin = strings.NewReader(prompt)
+	if q.Stream {
+		pipe, err := cmd.StdoutPipe()
+		failure := errors.New("Pi 沒有完成回覆，請檢查登入與額度。")
+		if err != nil || cmd.Start() != nil {
+			finish(failure)
+			return
+		}
+		rd := bufio.NewReader(pipe)
+		for {
+			ch, _, err := rd.ReadRune()
+			if err != nil {
+				if err != io.EOF {
+					cancel()
+				}
+				break
+			}
+			var chunk strings.Builder
+			chunk.WriteRune(ch)
+			for rd.Buffered() >= 4 {
+				ch, _, err = rd.ReadRune()
+				if err != nil {
+					break
+				}
+				chunk.WriteRune(ch)
+			}
+			q.emit(chunk.String())
+		}
+		if cmd.Wait() != nil {
+			finish(failure)
+		} else {
+			finish(nil)
+		}
+		return
+	}
 	out, e := cmd.Output()
 	if e != nil || len(strings.TrimSpace(string(out))) == 0 {
 		msg := "Pi 沒有完成回覆。請確認模型登入、連線及額度後重試。"
