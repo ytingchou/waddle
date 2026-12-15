@@ -57,7 +57,7 @@ func (b Board) add(bot, goal, mode string) (int64, error) {
 	}
 	for _, id := range strings.Split(bot, ",") {
 		if b.roles[id] == "" {
-			return 0, fmt.Errorf("unknown bot %s", id)
+			return 0, fmt.Errorf("unknown bot %s · waddle list 查看角色，waddle groups 查看團隊", id)
 		}
 	}
 	dir, e := os.Getwd()
@@ -69,7 +69,10 @@ func (b Board) add(bot, goal, mode string) (int64, error) {
 		state = "approval"
 		v, e := exec.Command("git", "rev-parse", "--show-toplevel").Output()
 		if e != nil {
-			return 0, errors.New("code requires a Git repository")
+			return 0, errors.New("請切換至已提交過的 Git 專案目錄，或改用問答模式")
+		}
+		if exec.Command("git", "rev-parse", "--verify", "HEAD").Run() != nil {
+			return 0, errors.New("專案還沒有 commit，請先建立第一筆提交再使用 code")
 		}
 		dir = strings.TrimSpace(string(v))
 	}
@@ -111,7 +114,7 @@ func short(s string, n int) string {
 }
 func (b Board) call(ctx context.Context, j Job, id, instruction string, write bool) (string, error) {
 	if b.roles[id] == "" {
-		return "", fmt.Errorf("unknown bot %s", id)
+		return "", fmt.Errorf("unknown bot %s · waddle list 查看角色，waddle groups 查看團隊", id)
 	}
 	args := append(b.options(id), "-p", "--no-session")
 	if !write {

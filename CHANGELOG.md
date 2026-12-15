@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 Preview
+- Open a Pi conversation directly, or create and reuse a role from one sentence.
+- Guided role picker, editable input, scrollable results and confirmation before approval.
+- Source setup scripts, worker status, CLI queue hints and troubleshooting.
+
 ## 0.4.0 Preview
 - Six preset groups, bounded @mentions, follow-up tasks and three parallel queue workers.
 - Detached Git worktrees, suggested preview ports, separate review and verification prompts, manual test evidence and acceptance.

@@ -26,14 +26,18 @@ func run(args []string) error {
 	}
 	switch args[0] {
 	case "version":
-		fmt.Println("Waddle 0.4.0")
+		fmt.Println("Waddle 0.4.1")
 		return nil
 	case "help", "--help", "-h":
 		fmt.Println(help)
 		return nil
 	case "init":
-		fmt.Println(help)
-		return run([]string{"doctor"})
+		fmt.Println("Waddle 0.4.1 · 快速開始")
+		if e := run([]string{"doctor"}); e != nil {
+			return e
+		}
+		fmt.Println("首頁：c 直接聊天 · b 一句話建立 Bot · + 選角色\n建立角色：waddle wizard\n任務控制台：waddle → s 啟動服務 → + 選擇角色")
+		return nil
 	case "wizard":
 		return wizard(c)
 	case "dna":
@@ -68,11 +72,28 @@ func run(args []string) error {
 		for _, n := range []string{"pi", "herdr", "git", "ssh", "waddle"} {
 			path, e := exec.LookPath(n)
 			if e != nil {
-				path = "not found"
+				path = "選用 · 尚未加入 PATH"
+				if n == "pi" {
+					path = "必要 · 請先安裝 Pi 並確認 pi 可獨立對話"
+				}
+				if n == "git" {
+					path = "程式修改與 Git 匯入需要 Git"
+				}
+				if n == "herdr" {
+					path = "僅 open / workspace 需要 Herdr"
+				}
+				if n == "waddle" {
+					path = "請將執行檔目錄加入 PATH 以支援 Herdr"
+				}
 			}
 			fmt.Println(n, path)
 		}
 		return nil
+	}
+	if args[0] == "run" || args[0] == "chat" || args[0] == "open" || args[0] == "team" {
+		if e := piCheck(); e != nil {
+			return e
+		}
 	}
 	if args[0] == "team" && len(args) >= 3 {
 		members := strings.Split(args[1], ",")
@@ -112,7 +133,7 @@ func run(args []string) error {
 		return c.save(id, "", strings.Join(args[2:], " "), Profile{}, false)
 	}
 	if role == "" {
-		return fmt.Errorf("unknown bot %s", id)
+		return fmt.Errorf("unknown bot %s · waddle list 查看可用角色", id)
 	}
 	opts := c.options(id)
 	switch args[0] {
@@ -169,7 +190,8 @@ func main() {
 	}
 }
 
-const help = `Waddle 0.4.0 | use trusted projects only
+const help = `Waddle 0.4.1 | use trusted projects only
+ Home    c chat · b create Bot · + pick role · ? help
  Start   init · doctor · list · show ID · chat ID · run ID QUESTION · open ID
  Roles   wizard · create ID ROLE · import DIR ID · export ID DIR · install GIT_URL ID
  Team    dna · groups · team A,B QUESTION (sequential) · group A,B TASK (delegation)

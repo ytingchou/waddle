@@ -7,7 +7,7 @@
 用 Pi 組成開發團隊，在終端機指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.4.0-orange)
+![Preview](https://img.shields.io/badge/preview-0.4.1-orange)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
@@ -15,7 +15,17 @@
 
 </div>
 
-**v0.4.0 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+**v0.4.1 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+
+### 第一次用？先記三個鍵
+
+| 在首頁按 | 你可以做什麼 |
+| --- | --- |
+| **c** | 直接和 Pi 問答，退出 Pi 後回到 Waddle |
+| **b** | 寫一句「幫我把會議紀錄整理成決議、負責人和期限」，按 Enter，再按 c |
+| **+** | 挑現成角色，按 c 聊天。需要背景工作時按 Enter，或用 Tab 切換團隊與程式任務 |
+
+前兩種用法不需要管理 Worker 或啟動背景服務。直接聊天使用 Pi 的 `--no-tools` 模式，沿用模型設定。若要修改專案，請選擇「修改程式」並檢查授權範圍。
 
 用一行指令，讓架構師提出設計、Python 工程師細化 API，最後由審查者找出風險。
 
@@ -49,16 +59,16 @@ waddle team architect,python-engineer,code-reviewer "設計 FastAPI 工單服務
 <a id="start"></a>
 ## 快速開始
 
-從原始碼建置需要 Git 和 **Go 1.22+**。對話需要已設定好模型的 **Pi Coding Agent**，請先確認能用 `pi` 對話。只有 `open` 需要正在執行的 **Herdr**。
+從原始碼建置需要 Git 和 **Go 1.22+**。對話需要已設定好模型的 **Pi Coding Agent**，請先確認能用 `pi` 對話。只有 `open` 和 `workspace` 需要正在執行的 **Herdr**。首次建置需能取得 Go modules，內網可使用公司 Go proxy 或已備妥的快取。
 
 ### Linux · Bash
 
 ```bash
 git clone https://github.com/ytingchou/waddle.git
 cd waddle
-go build -o waddle .
-export PATH="$PWD:$PATH"
-waddle list
+sh setup.sh
+export PATH="$HOME/.waddle/bin:$PATH"
+waddle
 ```
 
 ### Windows · PowerShell
@@ -66,12 +76,11 @@ waddle list
 ```powershell
 git clone https://github.com/ytingchou/waddle.git
 Set-Location waddle
-go build -o waddle.exe .
-$env:Path = "$PWD;$env:Path"
-waddle list
+.\setup.ps1
+waddle
 ```
 
-上述 PATH 設定只在目前終端機有效。要跨終端機使用，請將執行檔移至已加入 PATH 的目錄。切換到信任的專案目錄後試試以下指令。
+上述 PATH 設定只在目前終端機有效。要跨終端機使用，可將家目錄下的 .waddle/bin 加入個人 PATH。安裝腳本不會永久修改 PATH。切換到信任的專案目錄後試試以下指令。
 
 ```sh
 waddle doctor
@@ -84,12 +93,6 @@ waddle chat assistant
 <summary>免編譯安裝與內網 Git 分發</summary>
 
 可從 [Actions](https://github.com/ytingchou/waddle/actions/workflows/build.yml) 成功的建置下載 waddle-amd64。解壓後將 bin/linux 或 bin/windows 加入 PATH。Linux 如缺少執行權限，執行 `chmod +x bin/linux/waddle`。
-
-維護者也可在 Waddle build → Run workflow 選 main 並輸入版本號。成功後會建立包含兩平台執行檔和 SHA256SUMS 的 dist-v 標籤。先查看[現有標籤](https://github.com/ytingchou/waddle/tags)，再將下方範例換成實際版本。公司內網可改用已同步標籤的鏡像網址。
-
-```sh
-git clone --depth 1 --branch dist-v0.4.0 https://github.com/ytingchou/waddle.git
-```
 
 </details>
 
@@ -113,6 +116,8 @@ git clone --depth 1 --branch dist-v0.4.0 https://github.com/ytingchou/waddle.git
 
 <a id="custom"></a>
 ## 建立自己的 Bot
+
+首頁按 **b** 只需寫職責。若要自行指定英文 ID、模型和思考強度，可以執行 `waddle wizard`。以下為手動指定 ID 的範例。
 
 ```sh
 waddle create api-coach "用繁體中文審查 FastAPI 規格。先列出可能的錯誤回應，再提供 pytest 案例。"

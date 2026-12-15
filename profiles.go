@@ -190,13 +190,17 @@ func (c Catalog) save(id, src, soul string, p Profile, export bool) error {
 func wizard(c Catalog) error {
 	r := bufio.NewReader(os.Stdin)
 	ask := func(q string) string { fmt.Print(q + " > "); s, _ := r.ReadString('\n'); return strings.TrimSpace(s) }
-	id := ask("Bot ID (e.g. api-coach)")
-	role := ask("Role and instructions")
-	p := Profile{Model: ask("Pi model (Enter to inherit)"), Thinking: ask("Thinking (Enter to inherit)")}
+	fmt.Println("建立個人 Bot · 設定保存在 ~/.waddle/bots/ · 選填欄位按 Enter 略過")
+	id := ask("Bot ID（小寫英文開頭，可用數字與連字號，例如 api-coach）")
+	if !valid.MatchString(id) || c.roles[id] != "" {
+		return fmt.Errorf("ID 格式不符或已存在。請用 waddle list 查看角色後重新選擇")
+	}
+	role := ask("角色與任務（例如：協助審查 FastAPI 錯誤處理）")
+	p := Profile{Model: ask("Pi 模型 ID（選填）"), Thinking: ask("思考強度（選填，例如 medium）")}
 	if e := c.save(id, "", role, p, false); e != nil {
 		return e
 	}
-	fmt.Println("Next: waddle chat", id)
+	fmt.Println("已建立角色，下一步：waddle chat", id)
 	return nil
 }
 func dna() error {

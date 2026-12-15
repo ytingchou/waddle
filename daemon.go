@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -17,10 +19,20 @@ func (b Board) daemon(op string) error {
 	case "status":
 		var pid, stop, age int
 		if e := b.QueryRow("SELECT pid,stop,unixepoch()-beat FROM daemon WHERE id=1").Scan(&pid, &stop, &age); e != nil {
-			return fmt.Errorf("no heartbeat: %w", e)
+			if errors.Is(e, sql.ErrNoRows) {
+				fmt.Println("服務未啟動 · waddle start")
+				return nil
+			}
+			return e
 		}
 		fmt.Printf("pid %d · heartbeat %ds ago · stop requested %d\n", pid, age, stop)
 		return nil
+	}
+	if b.online() {
+		return nil
+	}
+	if e := piCheck(); e != nil {
+		return e
 	}
 	exe, e := os.Executable()
 	if e != nil {
@@ -41,7 +53,7 @@ func (b Board) daemon(op string) error {
 	for i := 0; i < 40; i++ {
 		var pid int
 		if b.QueryRow("SELECT pid FROM daemon WHERE id=1 AND stop=0 AND unixepoch()-beat<10").Scan(&pid) == nil && pid == cmd.Process.Pid {
-			return b.daemon("status")
+			return nil
 		}
 		time.Sleep(100 * time.Millisecond)
 	}

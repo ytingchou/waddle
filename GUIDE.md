@@ -1,6 +1,12 @@
-# Waddle 0.4 · 從第一個 Bot 到人工驗收
+# Waddle 0.4.1 · 從第一個 Bot 到人工驗收
 
-## 五分鐘上手
+## 直接開始聊天
+
+安裝後輸入 `waddle`，在首頁按 **c**。使用 Pi 的 `/exit` 回到控制台。直接聊天以 `--no-tools` 啟動，不會自動執行排隊任務。原有的 `waddle chat ID` 仍沿用完整 Pi 工具權限。
+
+**建立個人 Bot**：按 **b**，輸入「幫我用繁中整理每週進度與風險」，按 Enter 儲存。Waddle 會自動選中新角色，按 **c** 開始聊天。下次按 **+**，用職責描述找到它。相同的描述會重用角色。Bot 是本機設定，離開對話後沒有個別常駐程序。想自訂模型時才需要 wizard。
+
+## 背景任務
 
 先確認 Pi 可獨立對話，並把 waddle 和 pi 加到 PATH。在可信任的專案目錄執行以下指令。
 
@@ -15,7 +21,17 @@ waddle
 
 init 列出操作提示和工具路徑。wizard 依序詢問 ID、角色指令、Pi 模型和 thinking，後兩者留空會沿用 Pi。dna 掃描 Git 追蹤的建置檔案與規範檔路徑，供選擇角色參考，不會上傳檔案。
 
-控制台每兩秒更新。按 + 輸入 ask、group 或 code 任務，Enter 送出，Esc 放棄。方向鍵選取、Enter 切換詳情、i 切換 Needs You、r 更新、q 離開。詳情頁的 a 授權程式任務、n 拒絕、x 取消。若任務顯示不完整，請先用 waddle task ID 看完整內容再核准。離開 UI 不會停止服務。
+控制台每兩秒更新。首頁按 **s** 可啟動服務並處理所有排隊任務。**+** 開啟角色選單，Tab 切換問答、團隊和程式修改，方向鍵選取，Enter 後輸入工作內容，再按 Enter 送出。Esc 返回，Ctrl+U 清空輸入。
+
+按 **i** 查看待處理項目，Enter 進詳情，用方向鍵、Page Up / Down、Home / End 閱讀長回答。a 核准、n 拒絕、x 取消任務，均需再按 y 確認。按 ? 查快捷鍵，q 離開首頁。退出控制台不會停止背景服務。
+
+| 遇到的狀況 | 處理方式 |
+| --- | --- |
+| 找不到 pi | 先在相同終端機執行 pi，確認可對話後再用 waddle doctor |
+| 卡在 queued | 在首頁按 s。若仍未處理，檢查 waddle status 和 ~/.waddle/serve.log |
+| 卡在 approval | 按 i、Enter 查看專案和要求，確認後按 a、y |
+| 看不到 Herdr 新工作區 | 在 Herdr 的 shell 內確認 waddle、pi 和 herdr 都在 PATH |
+| 想改用自己命名的角色 | 執行 waddle wizard，模型與思考強度可按 Enter 略過 |
 
 ## 設定與分享
 
