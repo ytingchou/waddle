@@ -7,7 +7,7 @@
 用 Pi 組成開發團隊，在終端機指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.4.2-orange)
+![Preview](https://img.shields.io/badge/preview-0.4.3-orange)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
@@ -15,9 +15,19 @@
 
 </div>
 
-**v0.4.2 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+**v0.4.3 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
 
-### 不習慣終端機？從瀏覽器開始
+## 第一次使用，從這裡開始
+
+**已拿到 Windows 試用包？** 解壓縮後雙擊 **WaddleChat.exe**，不需要 Go、Herdr 或啟動背景 Worker。維護者也可以在成功的 [Actions 建置](https://github.com/ytingchou/waddle/actions/workflows/build.yml) 下載 WaddleChat-Windows-x64，交給同事試用。
+
+1. **先看示範**　選「整理會議」「寫週報」或「檢查程式」，不用 Pi 也可預覽預寫的回答。
+2. **試問第一題**　點「帶入範例」，修改內容後按「送出」。這一步需要已設定好模型的 Pi。
+3. **建立自己的 Bot**　點「建立我的 Bot」，選會議助理、英文潤稿或技術教練，再按「建立並開始聊天」。
+
+首次引導可略過，右上角「快速上手」隨時可重看。[一頁操作說明](QUICKSTART.txt)
+
+### 從原始碼安裝
 
 **Windows**　首次安裝請在下載或 clone 的專案資料夾雙擊 `Install-Waddle.cmd`。完成後雙擊桌面的 **Waddle**，即可在預設瀏覽器聊天。安裝時會顯示命令視窗，日常開啟免輸入指令。
 

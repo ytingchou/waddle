@@ -28,3 +28,19 @@ func TestWebAccess(t *testing.T) {
 		}
 	}
 }
+
+func TestGuideSeen(t *testing.T) {
+	sandbox(t)
+	t.Setenv("PATH", t.TempDir())
+	app := webApp{host: "127.0.0.1:12345", token: "secret"}
+	for _, step := range []struct{ path, want string }{{"/list", `"first":true`}, {"/dismiss", "true"}, {"/list", `"first":false`}, {"/list", `"ready":false`}} {
+		req := httptest.NewRequest("POST", "http://"+app.host+step.path, strings.NewReader("{}"))
+		req.Header.Set("Origin", "http://"+app.host)
+		req.Header.Set("X-Waddle", app.token)
+		w := httptest.NewRecorder()
+		app.ServeHTTP(w, req)
+		if w.Code != 200 || !strings.Contains(w.Body.String(), step.want) {
+			t.Fatal(step, w.Body.String())
+		}
+	}
+}

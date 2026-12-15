@@ -9,7 +9,9 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"sync/atomic"
@@ -97,7 +99,15 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	reply := func(v any) { w.Header().Set("Content-Type", "application/json"); json.NewEncoder(w).Encode(v) }
+	marker := filepath.Join(c.root, "quickstart-v1.done")
 	switch r.URL.Path {
+	case "/dismiss":
+		if e := os.WriteFile(marker, []byte("1"), 0600); e != nil {
+			http.Error(w, "無法儲存引導設定", 500)
+			return
+		}
+		reply(true)
+		return
 	case "/list":
 		roles := map[string]string{}
 		for id, s := range c.roles {
@@ -107,7 +117,8 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			roles[id] = desc
 		}
-		reply(map[string]any{"roles": roles, "ready": piCheck() == nil})
+		_, err := os.Stat(marker)
+		reply(map[string]any{"roles": roles, "ready": piCheck() == nil, "first": os.IsNotExist(err)})
 		return
 	case "/new":
 		if len([]rune(q.Text)) > 500 {

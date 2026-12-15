@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 Preview
+- First-run guide with offline examples, editable starters and three reusable Bot templates.
+- Standalone Windows chat build and one-page quick start.
+
 ## 0.4.2 Preview
 - Private loopback chat, role search, one-sentence creation and separate per-role drafts.
 - Chinese IME composition handling, multiline input, copy, stop and reset controls.
