@@ -24,7 +24,9 @@ var entry = "ui"
 
 type chatTurn struct{ Question, Answer string }
 type request struct {
-	Revision string
+	Source, Version string
+	Remember        bool
+	Revision        string
 	gateway
 	Route    string
 	ID, Text string
@@ -116,6 +118,14 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		reply(v)
 		return
+	case "/market", "/market-apply":
+		v, err := market(r.Context(), c, q, r.URL.Path == "/market-apply")
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		reply(v)
+		return
 	case "/template", "/check-template", "/install-template":
 		v, err := shareAction(r.URL.Path, q)
 		if err != nil {
@@ -148,7 +158,7 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			base, model = g.Base, g.Model
 		}
 		hasPi := piCheck() == nil
-		reply(map[string]any{"pi": hasPi, "roles": roles, "editable": editable, "base": base, "model": model, "ready": model != "" || hasPi, "first": os.IsNotExist(err)})
+		reply(map[string]any{"pi": hasPi, "roles": roles, "marketSource": marketSource(c), "editable": editable, "base": base, "model": model, "ready": model != "" || hasPi, "first": os.IsNotExist(err)})
 		return
 	case "/new":
 		if len([]rune(q.Text)) > 500 {

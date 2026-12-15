@@ -34,13 +34,30 @@
 #shareMsg{color:#854316}
 #sharing{display:flex;justify-content:space-around;flex-shrink:0}
 #sharing button{font-size:14px;padding:7px}
+#market{width:min(660px,96vw);max-width:96vw;max-height:92dvh;overflow:auto;padding:20px;overflow-wrap:anywhere}
+#market .bar{justify-content:space-between}#market .bar button{white-space:nowrap}
+#market summary{cursor:pointer;color:#036456;padding:8px 0}
+#market input,#market select,#market pre{background:#edf5f3;border-radius:10px;padding:10px;width:100%;margin:8px 0;border:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+#market small{display:block;margin:5px 0}
+#offers section{border-top:1px solid #dfeae8;padding:15px 0}
+#marketBtn{color:#096854;background:#e3f1ed;margin-top:5px}
 </style>
-<aside><div class="brand"><button id="hide">關閉</button><b>W</b>Waddle</div><button id="add" class="primary">＋　建立我的 Bot</button><div id="sharing"><button id="shareBot">分享目前 Bot</button><button id="importBot">匯入 Bot</button></div><input id="search" placeholder="搜尋角色或專長" aria-label="搜尋角色"><div id="roles"></div><small>角色保存在這台電腦</small></aside>
+<aside><div class="brand"><button id="hide">關閉</button><b>W</b>Waddle</div><button id="add" class="primary">＋　建立我的 Bot</button><button id="marketBtn">團隊 Bot 市集</button><div id="sharing"><button id="shareBot">分享目前 Bot</button><button id="importBot">匯入 Bot</button></div><input id="search" placeholder="搜尋角色或專長" aria-label="搜尋角色"><div id="roles"></div><small>角色保存在這台電腦</small></aside>
 <main><header><button id="menu">角色</button><strong id="title">Waddle</strong><button id="settings">模型</button><button id="tour">快速上手</button><button id="reset">新對話</button></header>
 <section id="log" aria-live="polite"></section>
 <footer><div id="note" role="status"></div><div class="compose"><textarea id="text" rows="2" maxlength="12000" placeholder="輸入問題，或貼上想整理的內容…" aria-label="輸入問題"></textarea>
 <div class="bar"><small id="hint">Enter 送出 · Shift + Enter 換行</small><button class="primary" id="send">送出 ↑</button></div></div>
 <small>純對話 · 最近 6 輪對話（限長）會傳給目前模型 · 關閉分頁後不保留對話</small></footer></main>
+<dialog id="market" aria-labelledby="marketHeading">
+<div class="bar"><h2 id="marketHeading">團隊 Bot 市集</h2><button id="marketClose">關閉</button></div>
+<details id="originBox"><summary>設定團隊來源</summary>
+<small>填入可信的 HTTPS 原始檔網址或本機 Git 副本中 team-bots.json 的完整路徑。儲存後每次開啟會檢查更新。留空使用內建範例。</small>
+<input id="marketSource" aria-label="市集來源" placeholder="https://…/team-bots.json">
+<button id="marketSave">讀取並記住</button><button id="marketDemo">使用內建範例</button></details>
+<div class="bar"><input id="marketSearch" placeholder="搜尋名稱、用途或作者"><button id="refreshMarket">重新整理</button></div>
+<small id="marketStatus" role="status"></small>
+<div id="offers"></div>
+</dialog>
 <dialog id="transfer" aria-labelledby="transferTitle">
 <h2 id="transferTitle"></h2>
 <section id="outgoing">
@@ -85,7 +102,7 @@
 <h2 id="welcome">先試一件手邊的工作</h2>
 <div id="status"></div><button class="primary" id="piGuide" hidden>沿用本機 Pi，開始聊天</button> <button id="connectGuide">設定 LiteLLM 連線</button></div>
 <div class="steps">
-<small>左側可分享目前 Bot，或點「匯入 Bot」貼上同事的分享碼。</small><br><strong>選個範例，看看 Bot 能幫什麼忙</strong>
+<small>左側「團隊 Bot 市集」可安裝角色。也可分享目前 Bot，或點「匯入 Bot」貼上同事的分享碼。</small><br><strong>選個範例，看看 Bot 能幫什麼忙</strong>
 <div id="examples"></div>
 <div id="preview" aria-live="polite"></div>
 <small>示範答案預先寫好，不連線、不消耗額度。帶入後可修改，按「送出」才會呼叫模型。</small>
@@ -232,7 +249,7 @@ $('use').onclick=()=>{
  const [k,,,q]=examples[chosen]
  finish();select(k);input.value=input.value?input.value+'\n'+q:q;grow();input.focus()
 }
-api('list').then(d=>{syncModel(d);select(id);if(d.first)guide()}).catch(e=>$('note').textContent=e.message)
+api('list').then(d=>{syncModel(d);select(id);source=d.marketSource;checkMarket(source);if(d.first)guide()}).catch(e=>$('note').textContent=e.message)
 let previewVersion=0, reviewedRevision='', received=''
 function showTransfer(out){
  if(pending)return
@@ -307,4 +324,81 @@ $('installBot').onclick=async()=>{
  threads.delete(saved);$('search').value='';await load(saved);$('transfer').close();$('note').textContent=k?'已更新，原指令已備份。':'已建立副本，現在可以開始聊天。'
  }catch(e){$('shareMsg').textContent=e.message}
 }
+let offers=[],source='',serial=0
+function renderOffers(){
+ const box=$('offers');box.replaceChildren()
+ for(const b of offers){
+ if(![b.Name,b.Description,b.Author].join(' ').toLowerCase().includes($('marketSearch').value.toLowerCase()))continue
+ const card=el(box,'section',''),latest=b.Versions[0]
+ el(card,'b',b.Name)
+ el(card,'small',b.Author+' · v'+latest.Version+' · '+(!b.Revision?'可安裝':b.Installed===latest.Version?'已安裝':b.Installed==='本機修改'?'本機指令不同':'可更新 · 目前 '+b.Installed))
+ el(card,'div',b.Description)
+ if(b.Example)el(card,'small','試問「'+b.Example+'」')
+ const detail=el(card,'details','')
+ el(detail,'summary','檢查指令與版本')
+ const pick=el(detail,'select','');pick.setAttribute('aria-label','選擇版本')
+ b.Versions.forEach((v,i)=>pick.add(new Option(v.Version+(i===0?' · 最新':''),i)))
+ if(b.Revision){el(detail,'b','目前指令（疑似敏感行已遮罩）');el(detail,'pre',b.Current)}
+ el(detail,'b','選定版本的完整指令')
+ const after=el(detail,'pre','')
+ el(detail,'small','請先審查指令。更新及回復會備份原文、清除此 Bot 在本頁的對話，並保留模型與私人筆記。')
+ const changes=el(detail,'div','')
+ const apply=el(detail,'button','');apply.className='primary'
+ pick.onchange=()=>{
+ const v=b.Versions[pick.selectedIndex]
+ after.textContent=v.Prompt
+ changes.replaceChildren()
+ if(b.Revision&&b.Current!==v.Prompt){
+ el(changes,'b','逐行增刪（順序變更請對照上方全文）')
+ for(const [old,next,sign] of [[b.Current,v.Prompt,'−'],[v.Prompt,b.Current,'＋']]){
+ const counts=new Map(),delta=[]
+ for(const line of next.split('\n'))counts.set(line,(counts.get(line)||0)+1)
+ for(const line of old.split('\n')){
+ if(counts.get(line))counts.set(line,counts.get(line)-1)
+ else delta.push(sign+' '+line)
+ }
+ if(delta.length)el(changes,'pre',delta.join('\n')).style.background=sign==='−'?'#fff0eb':'#dff6e9'
+ }
+ }
+ apply.disabled=b.Installed===v.Version
+ apply.textContent=apply.disabled?'已安裝此版本':!b.Revision?'安裝 Bot':pick.selectedIndex?'回復至 '+v.Version:'更新至 '+v.Version
+ }
+ pick.onchange()
+ const error=el(detail,'small','')
+ apply.onclick=async()=>{
+ const v=b.Versions[pick.selectedIndex]
+ if(b.Revision&&!confirm('確認將「'+b.Name+'」替換為 '+v.Version+'？'))return
+ apply.disabled=true;pick.disabled=true;error.textContent='正在確認版本…'
+ try{
+ const k=await api('market-apply',{Source:source,ID:b.Local,Revision:b.Revision,Version:v.Version,Text:v.Prompt})
+ threads.delete(k);$('search').value='';await load(k);$('market').close();$('note').textContent=b.Name+' · '+v.Version+' 已就緒';checkMarket(source)
+ }catch(e){error.textContent=e.message;apply.disabled=false}finally{pick.disabled=false}
+ }
+ }
+ if(!box.children.length&&offers.length)el(box,'p','沒有符合條件的 Bot。')
+}
+async function checkMarket(src,remember=false){
+ const ticket=++serial
+ $('marketStatus').textContent='讀取中…';offers=[];renderOffers()
+ try{
+ const data=await api('market',{Source:src,Remember:remember})
+ if(ticket!==serial)return
+ source=src;offers=data
+ const n=offers.filter(b=>b.Revision&&b.Installed!==b.Versions[0].Version&&b.Installed!=='本機修改').length
+ $('marketBtn').textContent='團隊 Bot 市集'+(n?' · '+n+' 可更新':'')
+ $('marketStatus').textContent=(src?'團隊來源':'內建範例')+' · '+offers.length+' 個 Bot · '+n+' 可更新'
+ if(remember)$('originBox').open=false
+ renderOffers()
+ }catch(e){if(ticket===serial){$('marketStatus').textContent=e.message;$('originBox').open=true;$('marketBtn').textContent='團隊 Bot 市集 · 讀取失敗'}}
+}
+$('marketBtn').onclick=()=>{
+ if(pending)return
+ side.classList.remove('open');$('marketSearch').value='';$('marketSource').value=source
+ $('market').showModal();checkMarket(source)
+}
+$('marketClose').onclick=()=>$('market').close()
+$('marketSearch').oninput=renderOffers
+$('marketSave').onclick=()=>checkMarket($('marketSource').value.trim(),true)
+$('marketDemo').onclick=()=>{$('marketSource').value='';checkMarket('',true)}
+$('refreshMarket').onclick=()=>checkMarket(source)
 </script></html>

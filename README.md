@@ -7,7 +7,7 @@
 用 Pi 組成開發團隊，在終端機指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.4.7-orange)
+![Preview](https://img.shields.io/badge/preview-0.4.8-orange)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
@@ -15,7 +15,7 @@
 
 </div>
 
-**v0.4.7 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+**v0.4.8 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
 
 ## 第一次使用，從這裡開始
 
@@ -160,6 +160,16 @@ waddle chat api-coach
 ```
 
 直接編輯家目錄下的 `.waddle/bots/api-coach/SOUL.md`，下次啟動就會讀取新內容。ID 限 1–48 個字元，以小寫英文字母開頭，其餘可用小寫英文字母、數字與連字號。建立時會拒絕重名。
+
+## 團隊 Bot 市集
+
+左側點「團隊 Bot 市集」，可搜尋作者、用途或名稱。展開「檢查指令與版本」，讀完指令再按「安裝 Bot」。安裝不會執行指令。啟動或重新整理時會檢查更新，選擇舊版本可回復。更新只替換指令，保留本機模型與私人筆記。
+
+預設有三個離線範例。點「設定團隊來源」，貼上 Git 的 HTTPS 原始檔網址或本機 Git 副本中 team-bots.json 的完整路徑，按「讀取並記住」。私有庫請先用慣用的 Git 工具同步，本機檔案不會自動 pull。請固定來源路徑，更換來源會建立另一組角色。
+
+### 維護團隊目錄
+
+複製 [team-bots.json](team-bots.json) 到團隊 Git Repo。將已審查的分享檔中 prompt 值放入 versions，補上用途、作者及範例，以 Pull Request 審查。每個 Bot 固定使用同一個英文小寫 id，版本號不可重複，最新版本置頂，保留舊版供回復。請勿提交私人資料、金鑰或工作紀錄。整份目錄上限 2 MiB、200 個角色，每版指令上限 64 KiB。可用 WADDLE_MARKET 指定初始來源，個人設定優先。HTTPS 來源不附帶登入資訊、不接受重新導向。只向來源請求目錄，不傳送對話或本機安裝清單。
 
 ## 分享與更新 Bot
 

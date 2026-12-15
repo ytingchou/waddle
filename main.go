@@ -28,13 +28,13 @@ func run(args []string) error {
 	case "web":
 		return browser(c)
 	case "version":
-		fmt.Println("Waddle 0.4.7")
+		fmt.Println("Waddle 0.4.8")
 		return nil
 	case "help", "--help", "-h":
 		fmt.Println(help)
 		return nil
 	case "init":
-		fmt.Println("Waddle 0.4.7 · 快速開始")
+		fmt.Println("Waddle 0.4.8 · 快速開始")
 		if e := run([]string{"doctor"}); e != nil {
 			return e
 		}
@@ -192,7 +192,7 @@ func main() {
 	}
 }
 
-const help = `Waddle 0.4.7 | use trusted projects only
+const help = `Waddle 0.4.8 | use trusted projects only
  Home    c chat · b create Bot · + pick role · ? help
  Start   init · doctor · list · show ID · chat ID · run ID QUESTION · open ID
  Roles   wizard · create ID ROLE · import DIR ID · export ID DIR · install GIT_URL ID
