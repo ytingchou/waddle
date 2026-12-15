@@ -44,6 +44,7 @@ func (b Board) daemon(op string) error {
 	}
 	defer log.Close()
 	cmd := exec.Command(exe, "serve")
+	hide(cmd)
 	cmd.Stdout = log
 	cmd.Stderr = log
 	if e = cmd.Start(); e != nil {
@@ -71,6 +72,9 @@ func (b Board) own(ctx context.Context) error {
 	defer b.Exec("DELETE FROM daemon WHERE pid=?", pid)
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	if _, e = b.Exec("UPDATE jobs SET state='interrupted' WHERE mode='round' AND state='running'"); e != nil {
+		return e
+	}
 	go func() {
 		t := time.NewTicker(2 * time.Second)
 		defer t.Stop()
@@ -87,6 +91,9 @@ func (b Board) own(ctx context.Context) error {
 				if n, _ := r.RowsAffected(); n == 0 {
 					cancel()
 					return
+				}
+				if err := b.tick(time.Now()); err != nil {
+					fmt.Fprintln(os.Stderr, "schedule", err)
 				}
 			}
 		}

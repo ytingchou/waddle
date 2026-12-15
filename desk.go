@@ -119,7 +119,7 @@ func desk(c Catalog, q request) (any, error) {
 		}
 	}
 	rows.Close()
-	rows, e = b.Query("SELECT id,bot,state,substr(goal,1,500),substr(output,1,4000) FROM jobs WHERE state IN ('approval','review','failed','interrupted','queued','running') ORDER BY id DESC LIMIT 100")
+	rows, e = b.Query("SELECT id,bot,state,substr(goal,1,500),substr(output,1,4000) FROM jobs WHERE state IN ('approval','review','failed','interrupted','decision','queued','running') ORDER BY id DESC LIMIT 100")
 	if e != nil {
 		return nil, e
 	}

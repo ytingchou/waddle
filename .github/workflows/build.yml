@@ -60,3 +60,17 @@ jobs:
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Package $VERSION"
           git tag "dist-v$VERSION"
           git push origin "refs/tags/dist-v$VERSION"
+  source-tag:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v0.6.0:')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag tested source without packaging binaries
+        run: |
+          set -eu
+          git tag v0.6.0 "$GITHUB_SHA"
+          git push origin refs/tags/v0.6.0
+          test "$(git ls-remote --refs origin refs/tags/v0.6.0 | cut -f1)" = "$GITHUB_SHA"

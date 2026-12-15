@@ -41,7 +41,7 @@ func board(c Catalog) (Board, error) {
 	}
 	db.SetMaxOpenConns(1)
 	_, e = db.Exec(`PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;
- CREATE TABLE IF NOT EXISTS daemon(id INTEGER PRIMARY KEY,pid INTEGER,beat INTEGER,stop INTEGER); CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,bot TEXT,state TEXT,goal TEXT,dir TEXT,mode TEXT,output TEXT DEFAULT '',tree TEXT DEFAULT '',port INTEGER DEFAULT 0);
+ ` + coreSchema + `CREATE TABLE IF NOT EXISTS daemon(id INTEGER PRIMARY KEY,pid INTEGER,beat INTEGER,stop INTEGER); CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,bot TEXT,state TEXT,goal TEXT,dir TEXT,mode TEXT,output TEXT DEFAULT '',tree TEXT DEFAULT '',port INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,job INTEGER,at TEXT DEFAULT CURRENT_TIMESTAMP,body TEXT);
  CREATE TRIGGER IF NOT EXISTS progress AFTER UPDATE OF state ON jobs BEGIN INSERT INTO events(job,body) VALUES(new.id,new.state);END;
  CREATE TRIGGER IF NOT EXISTS start AFTER INSERT ON jobs BEGIN INSERT INTO events(job,body) VALUES(new.id,new.state);END;`)
@@ -135,6 +135,7 @@ func (b Board) call(ctx context.Context, j Job, id, instruction string, write bo
 	}
 	args = append(args, "-e", path)
 	cmd := exec.CommandContext(ctx, "pi", args...)
+	hide(cmd)
 	cmd.Dir = j.Dir
 	cmd.Stdin = strings.NewReader(instruction)
 	cmd.Env = append(os.Environ(), "WADDLE_EXE="+exe, "PORT="+strconv.Itoa(j.Port), "WADDLE_TASK="+strconv.Itoa(j.ID))
@@ -272,6 +273,8 @@ func (b Board) work(parent context.Context, j Job) {
 	var e error
 	state := "answered"
 	switch j.Mode {
+	case "round":
+		out, state, e = b.round(ctx, j)
 	case "code":
 		out, e = b.code(ctx, j)
 		state = "review"
@@ -317,7 +320,7 @@ func (b Board) serve(ctx context.Context) error {
 func (b Board) jobs(inbox bool) ([]Job, error) {
 	q := "SELECT " + fields + " FROM jobs"
 	if inbox {
-		q += " WHERE state IN ('approval','review','failed','interrupted')"
+		q += " WHERE state IN ('approval','review','failed','interrupted','decision')"
 	}
 	rows, e := b.Query(q + " ORDER BY id DESC")
 	if e != nil {

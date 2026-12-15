@@ -27,6 +27,7 @@ var entry = "ui"
 
 type chatTurn struct{ Question, Answer string }
 type request struct {
+	Period          string
 	Stream          bool
 	emit            func(string)
 	Action          string
@@ -118,6 +119,20 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	reply := func(v any) { w.Header().Set("Content-Type", "application/json"); json.NewEncoder(w).Encode(v) }
 	marker := filepath.Join(c.root, "quickstart-v1.done")
 	switch r.URL.Path {
+	case "/work":
+		b, err := board(c)
+		if err != nil {
+			http.Error(w, "無法開啟工作資料庫", 500)
+			return
+		}
+		defer b.Close()
+		v, err := b.core(q)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		reply(v)
+		return
 	case "/desk":
 		v, err := desk(c, q)
 		if err != nil {
