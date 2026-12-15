@@ -21,17 +21,41 @@
 #presets{display:flex;flex-wrap:wrap;margin:8px 0;gap:5px}
 #presets button{font-size:14px;background:#eef6f5;padding:6px 10px}
 @media(max-width:520px){#guide .intro,#guide .steps{padding:14px}#guide h2{font-size:22px}#guide .sample{padding:7px}#tour{font-size:13px}}
+#setup{width:min(460px,94vw);max-height:92dvh;overflow:auto;padding:24px}
+#setup input,#modelsList{border:1px solid #afc9c4;border-radius:9px;width:100%;margin:4px 0 10px;padding:9px;font:inherit}
+#setup label{display:block;font-weight:600;margin-top:10px}
+#result{color:#944323;overflow-wrap:anywhere}
+#connectGuide,#discover,#settings{background:#e4f4ed;color:#14554b;margin:5px 0}
+#using{display:block;overflow-wrap:anywhere}
+@media(max-width:560px){header button{font-size:13px;padding:6px;white-space:nowrap}header strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style>
 <aside><div class="brand"><button id="hide">關閉</button><b>W</b>Waddle</div><button id="add" class="primary">＋　建立我的 Bot</button><input id="search" placeholder="搜尋角色或專長" aria-label="搜尋角色"><div id="roles"></div><small>角色保存在這台電腦</small></aside>
-<main><header><button id="menu">角色</button><strong id="title">Waddle</strong><button id="tour">快速上手</button><button id="reset">新對話</button></header>
+<main><header><button id="menu">角色</button><strong id="title">Waddle</strong><button id="settings">模型</button><button id="tour">快速上手</button><button id="reset">新對話</button></header>
 <section id="log" aria-live="polite"></section>
 <footer><div id="note" role="status"></div><div class="compose"><textarea id="text" rows="2" maxlength="12000" placeholder="輸入問題，或貼上想整理的內容…" aria-label="輸入問題"></textarea>
 <div class="bar"><small id="hint">Enter 送出 · Shift + Enter 換行</small><button class="primary" id="send">送出 ↑</button></div></div>
-<small>純對話 · 最近 6 輪對話（限長）會傳給 Pi 模型 · 關閉分頁後不保留對話</small></footer></main>
+<small>純對話 · 最近 6 輪對話（限長）會傳給目前模型 · 關閉分頁後不保留對話</small></footer></main>
+<dialog id="setup" aria-labelledby="setupTitle">
+<h2 id="setupTitle">連接公司模型</h2>
+<small id="using"></small>
+<label for="base">1　LiteLLM 網址</label>
+<input id="base" type="url" placeholder="https://ai.example.com/v1" spellcheck="false">
+<small>請使用 IT 提供的 API 根網址，確認可信再輸入金鑰。</small>
+<label for="key">2　個人 API Key</label>
+<input id="key" type="password" autocomplete="off" placeholder="貼上個人金鑰">
+<small>Waddle 只在記憶體保留金鑰。重啟後需重填。</small>
+<label for="model">3　選擇或輸入模型</label>
+<button id="discover">取得模型清單</button>
+<select id="modelsList" aria-label="可用模型" hidden></select>
+<input id="model" placeholder="或直接輸入公司模型代號" spellcheck="false">
+<small>測試只送出 Ping，會使用少量額度。切換連線會清空所有角色的對話，保留草稿。</small>
+<div role="status" id="result"></div>
+<div class="bar"><button id="back">取消</button><button id="disconnect" hidden>中斷直連</button><button class="primary" id="connect">測試並使用</button></div>
+</dialog>
 <dialog id="guide" aria-labelledby="welcome">
 <div class="intro"><small>WADDLE　 /　 快速上手</small>
 <h2 id="welcome">先試一件手邊的工作</h2>
-<div id="status"></div></div>
+<div id="status"></div><button id="connectGuide">設定 LiteLLM 連線</button></div>
 <div class="steps">
 <strong>選個範例，看看 Bot 能幫什麼忙</strong>
 <div id="examples"></div>
@@ -39,7 +63,7 @@
 <small>示範答案預先寫好，不連線、不消耗額度。帶入後可修改，按「送出」才會呼叫模型。</small>
 <div class="bar"><button id="skip">略過</button><button id="make">建立自己的 Bot</button><button class="primary" id="use">帶入範例</button></div>
 </div></dialog>
-<dialog id="dialog"><h2>想讓 Bot 幫你做什麼？</h2><label for="role">用一句話描述，其他設定沿用 Pi。</label><div id="presets"></div><textarea id="role" rows="4" maxlength="500" placeholder="例如：把會議紀錄整理成決議、負責人和期限。"></textarea><p id="err" role="alert"></p><div class="bar"><button id="cancel">取消</button><button id="save" class="primary">建立並開始聊天</button></div></dialog>
+<dialog id="dialog"><h2>想讓 Bot 幫你做什麼？</h2><label for="role">用一句話描述，沿用目前模型。</label><div id="presets"></div><textarea id="role" rows="4" maxlength="500" placeholder="例如：把會議紀錄整理成決議、負責人和期限。"></textarea><p id="err" role="alert"></p><div class="bar"><button id="cancel">取消</button><button id="save" class="primary">建立並開始聊天</button></div></dialog>
 <script>
 const $=id=>document.getElementById(id),side=document.querySelector('aside'),input=$('text'),log=$('log')
 const token=location.hash.slice(1)||sessionStorage.getItem('key')
@@ -65,7 +89,7 @@ function list(){
  if(!box.children.length)box.textContent='找不到角色，可以在上方建立。'
 }
 function grow(){input.style.height='auto';input.style.height=input.scrollHeight+'px'}
-function select(k){drafts.set(id,input.value);id=k;input.value=drafts.get(k)||'';side.classList.remove('open');$('title').textContent=name(k);$('note').textContent=ready?'':'尚未找到 Pi，請確認安裝完成後重開 Waddle。';list();render();grow();input.focus()}
+function select(k){drafts.set(id,input.value);id=k;input.value=drafts.get(k)||'';side.classList.remove('open');$('title').textContent=name(k);$('note').textContent=ready?'':'點「模型」連接 LiteLLM，或用「快速上手」體驗離線範例。';list();render();grow();input.focus()}
 function render(){
  log.replaceChildren()
  let turns=threads.get(id)||[]
@@ -81,9 +105,9 @@ function render(){
 async function send(){
  if(pending){pending.abort();return}
  let text=input.value.trim();if(!text||composing)return
- if(!ready){$('note').textContent='找不到 Pi，請先完成模型設定。點「快速上手」可查看離線範例。';return}
+ if(!ready){openSetup();return}
  pending=new AbortController();input.readOnly=true;$('send').textContent='停止';$('note').textContent='';$('tour').disabled=$('reset').disabled=$('add').disabled=true;list();render()
- try{let turns=threads.get(id)||[],answer=await api('ask',{ID:id,Text:text,History:turns.slice(-6).map(t=>({Question:t.Question.slice(0,3000),Answer:t.Answer.slice(0,7000)}))},pending.signal)
+ try{let turns=threads.get(id)||[],answer=await api('ask',{Route:route,ID:id,Text:text,History:turns.slice(-6).map(t=>({Question:t.Question.slice(0,3000),Answer:t.Answer.slice(0,7000)}))},pending.signal)
  turns.push({Question:text,Answer:answer});threads.set(id,turns);input.value='';grow()}
  catch(e){$('note').textContent=e.message}
  finally{pending=null;input.readOnly=false;$('send').textContent='送出 ↑';$('tour').disabled=$('reset').disabled=$('add').disabled=false;list();render();input.focus()}
@@ -100,7 +124,47 @@ $('reset').onclick=()=>{if((threads.get(id)?.length||input.value)&&!confirm('清
 $('add').onclick=()=>{$('err').textContent='';$('dialog').showModal();$('role').focus()}
 $('cancel').onclick=()=>$('dialog').close()
 $('save').onclick=async()=>{try{$('save').disabled=true;const k=await api('new',{Text:$('role').value});$('search').value='';await load(k);$('role').value='';$('dialog').close();input.focus()}catch(e){$('err').textContent=e.message}finally{$('save').disabled=false}}
-async function load(k){const d=await api('list');roles=d.roles;ready=d.ready;select(k)}
+let route='',current={}
+function syncModel(d){
+ current=d;roles=d.roles;ready=d.ready;route=d.model?d.base+' '+d.model:''
+ $('settings').title=route|| (ready?'Pi':'設定 LiteLLM')
+}
+function clearModels(){$('modelsList').hidden=true;$('modelsList').replaceChildren();$('result').textContent=''}
+function openSetup(){
+ if(pending)return
+ clearModels()
+ $('base').value=current.base||'';$('model').value=current.model||''
+ $('using').textContent=route?'目前使用 '+route:ready?'目前使用 Pi，取消即可沿用。':'不需安裝 Pi，連線成功就能聊天。'
+ $('disconnect').hidden=!route;$('setup').showModal()
+}
+$('settings').onclick=openSetup
+$('connectGuide').onclick=()=>{finish();openSetup()}
+$('back').onclick=()=>$('setup').close()
+$('setup').onclose=()=>{$('key').value=''}
+$('base').oninput=$('key').oninput=()=>{clearModels();$('model').value=''}
+$('modelsList').onchange=()=>$('model').value=$('modelsList').value
+async function configure(path){
+ const fields=$('setup').querySelectorAll('button,input,select')
+ const lock=v=>{fields.forEach(f=>f.disabled=v);$('setup').oncancel=v?e=>e.preventDefault():null}
+ const msg=$('result')
+ if(path!=='models'&&threads.size&&!confirm('確定清空目前對話並切換連線？'))return
+ lock(true);msg.textContent='連線中…'
+ try{
+ const response=await api(path,path==='disconnect'?{}:{Base:$('base').value,Key:$('key').value,Model:$('model').value})
+ if(path==='models'){
+ clearModels()
+ if(!response.length){msg.textContent='沒有可用清單，請手動輸入模型。';return}
+ for(const m of response.sort())$('modelsList').add(new Option(m,m))
+ $('modelsList').hidden=false;$('model').value=$('modelsList').value;return
+ }
+ threads.clear();$('key').value='';await load(id);$('setup').close()
+ $('note').textContent=route?'已連線 · '+current.model:ready?'已切回 Pi':'已中斷直連，可使用離線範例。'
+ }catch(e){msg.textContent=e.message}finally{lock(false)}
+}
+$('discover').onclick=()=>configure('models')
+$('connect').onclick=()=>configure('connect')
+$('disconnect').onclick=()=>configure('disconnect')
+async function load(k){const d=await api('list');syncModel(d);select(k)}
 const examples=[
  ['assistant','整理會議','從筆記找出負責人與期限','請把以下會議紀錄整理成待辦。小林週三確認規格，小陳週五完成測試，發布時間待定。','小林｜週三前確認規格。\n小陳｜週五前完成測試。\n待確認｜發布時間與負責人。'],
  ['weekly-reporter','寫週報','把零散紀錄變成進度摘要','幫我寫簡短週報。本週完成登入頁，測試環境缺帳號，尚未驗證，下週預計整合 API。','已完成｜登入頁開發。\n阻礙｜缺少測試帳號，功能尚未驗證。\n下週｜整合 API 並補測。'],
@@ -118,7 +182,7 @@ for(const [label,task] of [['會議助理','把會議筆記整理成決議、負
 }
 function guide(){
  if(pending)return
- $('status').textContent=ready?'已找到 Pi。送出第一則問題後，才能確認模型連線。':'尚未找到 Pi。可先看離線範例。要正式聊天，請 IT 協助安裝 Pi、加入 PATH 並設定模型，再重開 Waddle。'
+ $('status').textContent=route?'已連接 '+current.model:ready?'已找到 Pi。送出第一則問題後，才能確認模型連線。':'尚未找到 Pi。可直接連接公司模型，或先看離線範例。'
  sample(chosen);$('guide').showModal();$('guide').scrollTop=0
 }
 function finish(){
@@ -133,5 +197,5 @@ $('use').onclick=()=>{
  const [k,,,q]=examples[chosen]
  finish();select(k);input.value=input.value?input.value+'\n'+q:q;grow();input.focus()
 }
-api('list').then(d=>{roles=d.roles;ready=d.ready;select(id);if(d.first)guide()}).catch(e=>$('note').textContent=e.message)
+api('list').then(d=>{syncModel(d);select(id);if(d.first)guide()}).catch(e=>$('note').textContent=e.message)
 </script></html>

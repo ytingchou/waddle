@@ -24,10 +24,13 @@ var entry = "ui"
 
 type chatTurn struct{ Question, Answer string }
 type request struct {
+	gateway
+	Route    string
 	ID, Text string
 	History  []chatTurn
 }
 type webApp struct {
+	active      atomic.Pointer[gateway]
 	host, token string
 	seen        atomic.Int64
 	busy        chan struct{}
@@ -104,6 +107,14 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	reply := func(v any) { w.Header().Set("Content-Type", "application/json"); json.NewEncoder(w).Encode(v) }
 	marker := filepath.Join(c.root, "quickstart-v1.done")
 	switch r.URL.Path {
+	case "/models", "/connect", "/disconnect":
+		v, err := a.configure(r, q.gateway)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		reply(v)
+		return
 	case "/dismiss":
 		if e := os.WriteFile(marker, []byte("1"), 0600); e != nil {
 			http.Error(w, "無法儲存引導設定", 500)
@@ -121,7 +132,11 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			roles[id] = desc
 		}
 		_, err := os.Stat(marker)
-		reply(map[string]any{"roles": roles, "ready": piCheck() == nil, "first": os.IsNotExist(err)})
+		base, model := "", ""
+		if g := a.active.Load(); g != nil {
+			base, model = g.Base, g.Model
+		}
+		reply(map[string]any{"roles": roles, "base": base, "model": model, "ready": model != "" || piCheck() == nil, "first": os.IsNotExist(err)})
 		return
 	case "/new":
 		if len([]rune(q.Text)) > 500 {
@@ -144,7 +159,16 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "請選擇角色並輸入問題", 400)
 		return
 	}
-	if e = piCheck(); e != nil {
+	g := a.active.Load()
+	route := ""
+	if g != nil {
+		route = g.Base + " " + g.Model
+	}
+	if q.Route != route {
+		http.Error(w, "連線設定已變更，請重新整理頁面。", 409)
+		return
+	}
+	if e = piCheck(); g == nil && e != nil {
 		http.Error(w, e.Error(), 503)
 		return
 	}
@@ -157,6 +181,15 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Minute)
 	defer cancel()
+	if g != nil {
+		answer, err := g.chat(ctx, c.roles[q.ID], q)
+		if err != nil {
+			http.Error(w, err.Error(), 502)
+			return
+		}
+		reply(answer)
+		return
+	}
 	cmd := exec.CommandContext(ctx, "pi", append(c.options(q.ID), "-p", "--no-tools", "--no-session")...)
 	hide(cmd)
 	cmd.Dir = c.root

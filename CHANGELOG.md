@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.5
+
+- Windows 與 Linux 網頁版新增 LiteLLM 直連、模型清單、連線測試與中斷功能。保留 Pi 和離線示範。
+
 ## 0.4.4 Preview
 - Windows ZIP and static Linux tar.gz built together with checksums, without a Git tag.
 - Linux application menu installer and gio fallback.

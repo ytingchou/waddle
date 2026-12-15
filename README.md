@@ -7,7 +7,7 @@
 用 Pi 組成開發團隊，在終端機指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.4.4-orange)
+![Preview](https://img.shields.io/badge/preview-0.4.5-orange)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
@@ -15,7 +15,7 @@
 
 </div>
 
-**v0.4.4 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+**v0.4.5 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
 
 ## 第一次使用，從這裡開始
 
@@ -29,8 +29,10 @@
 兩版都不需要安裝 Go、Herdr 或背景 Worker。Linux 需有圖形桌面、預設瀏覽器與 xdg-open 或 gio。若檔案管理員不允許直接啟動，請在解壓目錄執行 `sh Install-Menu.sh`，再從應用程式選單開啟 Waddle Chat。免 sudo。純 SSH 主機請使用 CLI，網頁僅在本機開放。
 
 1. **先看示範**　選「整理會議」「寫週報」或「檢查程式」，不用 Pi 也可預覽預寫的回答。
-2. **試問第一題**　點「帶入範例」，修改內容後按「送出」。這一步需要已設定好模型的 Pi。
+2. **試問第一題**　點「帶入範例」，修改內容後按「送出」。可沿用 Pi，或先依下方說明直連公司模型。
 3. **建立自己的 Bot**　點「建立我的 Bot」，選會議助理、英文潤稿或技術教練，再按「建立並開始聊天」。
+
+點「設定 LiteLLM 連線」或上方「模型」，填入 IT 提供的 HTTPS API 根網址（如 https://ai.example.com/v1）與個人 API Key。點「取得模型清單」選擇模型，或手動輸入代號。按「測試並使用」會送出一次 Ping，可能計費。成功後即可聊天，不需 Pi。切換連線會清空對話，保留草稿。金鑰僅保留在本機服務記憶體，關閉分頁不等於登出。用完請點「模型」→「中斷直連」。重啟需重填。
 
 首次引導可略過，右上角「快速上手」隨時可重看。[一頁操作說明](QUICKSTART.txt)
 
@@ -38,7 +40,7 @@
 
 **Windows**　首次安裝請在下載或 clone 的專案資料夾雙擊 `Install-Waddle.cmd`。完成後雙擊桌面的 **Waddle**，即可在預設瀏覽器聊天。安裝時會顯示命令視窗，日常開啟免輸入指令。
 
-**Linux 桌面**　完成下方 setup.sh 後，在應用程式選單點 Waddle。也可以執行 `waddle web`。網頁只接受本機連線，請在有圖形桌面和 Pi 的那台機器啟動。
+**Linux 桌面**　完成下方 setup.sh 後，在應用程式選單點 Waddle。也可以執行 `waddle web`。網頁只接受本機連線，請在有圖形桌面的那台機器啟動。
 
 首次安裝需要 Go 1.22+、可取得的 Go 模組及能正常對話的 Pi。若公司限制腳本執行，請由 IT 協助。
 
@@ -89,7 +91,7 @@ waddle team architect,python-engineer,code-reviewer "設計 FastAPI 工單服務
 <a id="start"></a>
 ## 快速開始
 
-從原始碼建置需要 Git 和 **Go 1.22+**。對話需要已設定好模型的 **Pi Coding Agent**，請先確認能用 `pi` 對話。只有 `open` 和 `workspace` 需要正在執行的 **Herdr**。首次建置需能取得 Go modules，內網可使用公司 Go proxy 或已備妥的快取。
+從原始碼建置需要 Git 和 **Go 1.22+**。終端機對話需要已設定好模型的 **Pi Coding Agent**，請先確認能用 `pi` 對話。只有 `open` 和 `workspace` 需要正在執行的 **Herdr**。首次建置需能取得 Go modules，內網可使用公司 Go proxy 或已備妥的快取。
 
 ### Linux · Bash
 
