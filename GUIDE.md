@@ -1,4 +1,4 @@
-# Waddle 0.4.8 · 從第一個 Bot 到人工驗收
+# Waddle 0.4.9 · 從第一個 Bot 到人工驗收
 
 ## 第一次開啟
 
@@ -12,11 +12,20 @@ Windows 請解壓縮後雙擊 WaddleChat.exe。Linux x64 桌面請解開 tar.gz 
 
 左側點「團隊 Bot 市集」，可搜尋作者、用途或名稱。展開「檢查指令與版本」，讀完指令再按「安裝 Bot」。安裝不會執行指令。啟動或重新整理時會檢查更新，選擇舊版本可回復。更新只替換指令，保留本機模型與私人筆記。
 
-預設有三個離線範例。點「設定團隊來源」，貼上 Git 的 HTTPS 原始檔網址或本機 Git 副本中 team-bots.json 的完整路徑，按「讀取並記住」。私有庫請先用慣用的 Git 工具同步，本機檔案不會自動 pull。請固定來源路徑，更換來源會建立另一組角色。
+預設有三個離線範例。點「設定團隊來源」，貼上 Git 的 HTTPS 原始檔網址或本機 Git 副本中 team-bots.json 的完整路徑，按「讀取並記住」。本機檔案模式不會自動 pull。請固定來源路徑，更換來源會建立另一組角色。
+
+私有 Azure Repos 與 GitLab（含自架站台）
+
+1. 維護者將 team-bots.json 放在 Git 儲存庫根目錄。建議使用專用小型庫並提供唯讀權限。
+2. 桌面需有 Git。先在同一使用者帳戶完成 HTTPS 憑證管理員登入，或確認 SSH 主機與金鑰可用。無需將 PAT、密碼或私鑰交給 Waddle。
+3. 開啟「團隊 Bot 市集」→「設定團隊來源」→「私有 Azure Repos / GitLab」。貼上可信的 Clone 網址，選填分支，點「讀取並記住」。例如 https://dev.azure.com/org/project/_git/bots 或 git@gitlab.example.com:team/bots.git。不要在網址內加入憑證。
+4. 啟動、開啟市集、重新整理及套用版本時，Git 會抓取指定分支最新一層快照，可能包含其他檔案。讀出目錄後清除暫存，不 checkout、不 push。若同步失敗，同一分頁可預覽上次目錄，不能安裝或更新。已安裝的角色可繼續使用。無法登入時可改用已同步的本機副本。
+
+IT 可設定 WADDLE_MARKET 為 git+https://dev.azure.com/org/project/_git/bots#main 或 git+git@gitlab.example.com:team/bots.git#main，略去 #main 使用預設分支。
 
 ### 維護團隊目錄
 
-複製 [team-bots.json](team-bots.json) 到團隊 Git Repo。將已審查的分享檔中 prompt 值放入 versions，補上用途、作者及範例，以 Pull Request 審查。每個 Bot 固定使用同一個英文小寫 id，版本號不可重複，最新版本置頂，保留舊版供回復。請勿提交私人資料、金鑰或工作紀錄。整份目錄上限 2 MiB、200 個角色，每版指令上限 64 KiB。可用 WADDLE_MARKET 指定初始來源，個人設定優先。HTTPS 來源不附帶登入資訊、不接受重新導向。只向來源請求目錄，不傳送對話或本機安裝清單。
+複製 [team-bots.json](team-bots.json) 到團隊 Git Repo。將已審查的分享檔中 prompt 值放入 versions，補上用途、作者及範例，以 Pull Request 審查。每個 Bot 固定使用同一個英文小寫 id，版本號不可重複，最新版本置頂，保留舊版供回復。請勿提交私人資料、金鑰或工作紀錄。整份目錄上限 2 MiB、200 個角色，每版指令上限 64 KiB。可用 WADDLE_MARKET 指定初始來源，個人設定優先。HTTPS 原始檔模式不附帶登入資訊、不接受重新導向。市集只讀，不傳送對話或本機安裝清單。
 
 ## 分享與更新 Bot
 

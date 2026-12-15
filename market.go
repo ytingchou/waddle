@@ -59,6 +59,9 @@ func parseMarket(raw []byte) ([]listing, error) {
 	return items, nil
 }
 func readMarket(ctx context.Context, src string) ([]listing, error) {
+	if strings.HasPrefix(src, "git+") {
+		return privateMarket(ctx, src)
+	}
 	if src == "" {
 		return parseMarket(samples)
 	}
@@ -109,6 +112,13 @@ func marketSource(c Catalog) string {
 }
 func market(ctx context.Context, c Catalog, q request, apply bool) (any, error) {
 	src := strings.TrimSpace(q.Source)
+	if strings.HasPrefix(src, "git+") {
+		remote, ref, err := privateRemote(src)
+		if err != nil {
+			return nil, err
+		}
+		src = "git+" + remote + "#" + strings.TrimPrefix(ref, "refs/heads/")
+	}
 	items, e := readMarket(ctx, src)
 	if e != nil {
 		return nil, e

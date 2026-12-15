@@ -51,7 +51,9 @@
 <dialog id="market" aria-labelledby="marketHeading">
 <div class="bar"><h2 id="marketHeading">團隊 Bot 市集</h2><button id="marketClose">關閉</button></div>
 <details id="originBox"><summary>設定團隊來源</summary>
-<small>填入可信的 HTTPS 原始檔網址或本機 Git 副本中 team-bots.json 的完整路徑。儲存後每次開啟會檢查更新。留空使用內建範例。</small>
+<small>只連接可信來源。私有庫須已安裝 Git 並完成登入，使用 HTTPS 或 SSH Clone 網址，請勿貼上金鑰。目錄檔 team-bots.json 放在儲存庫根目錄。</small>
+<select id="marketKind" aria-label="來源類型"><option value="file">原始檔網址或本機檔案</option><option value="repo">私有 Azure Repos / GitLab</option></select>
+<input id="marketBranch" aria-label="Git 分支" placeholder="分支（留空使用預設分支）" hidden>
 <input id="marketSource" aria-label="市集來源" placeholder="https://…/team-bots.json">
 <button id="marketSave">讀取並記住</button><button id="marketDemo">使用內建範例</button></details>
 <div class="bar"><input id="marketSearch" placeholder="搜尋名稱、用途或作者"><button id="refreshMarket">重新整理</button></div>
@@ -324,7 +326,20 @@ $('installBot').onclick=async()=>{
  threads.delete(saved);$('search').value='';await load(saved);$('transfer').close();$('note').textContent=k?'已更新，原指令已備份。':'已建立副本，現在可以開始聊天。'
  }catch(e){$('shareMsg').textContent=e.message}
 }
-let offers=[],source='',serial=0
+let offers=[],source='',serial=0,offlineMarket=false,lastMarket=null
+function originInputs(src){
+ const git=src.startsWith('git+')
+ $('marketKind').value=git?'repo':'file'
+ $('marketKind').onchange()
+ const [repo,branch]=git?src.slice(4).split('#'):[src,'']
+ $('marketSource').value=repo
+ $('marketBranch').value=branch==='HEAD'?'':branch||''
+}
+$('marketKind').onchange=()=>{
+ const git=$('marketKind').value==='repo'
+ $('marketBranch').hidden=!git
+ $('marketSource').placeholder=git?'貼上 Azure Repos 或 GitLab Clone 網址':'team-bots.json 原始檔網址或完整路徑'
+}
 function renderOffers(){
  const box=$('offers');box.replaceChildren()
  for(const b of offers){
@@ -360,8 +375,8 @@ function renderOffers(){
  if(delta.length)el(changes,'pre',delta.join('\n')).style.background=sign==='−'?'#fff0eb':'#dff6e9'
  }
  }
- apply.disabled=b.Installed===v.Version
- apply.textContent=apply.disabled?'已安裝此版本':!b.Revision?'安裝 Bot':pick.selectedIndex?'回復至 '+v.Version:'更新至 '+v.Version
+ apply.disabled=offlineMarket||b.Installed===v.Version
+ apply.textContent=offlineMarket?'離線預覽':apply.disabled?'已安裝此版本':!b.Revision?'安裝 Bot':pick.selectedIndex?'回復至 '+v.Version:'更新至 '+v.Version
  }
  pick.onchange()
  const error=el(detail,'small','')
@@ -383,22 +398,31 @@ async function checkMarket(src,remember=false){
  try{
  const data=await api('market',{Source:src,Remember:remember})
  if(ticket!==serial)return
- source=src;offers=data
+ source=src;offers=data;offlineMarket=false;lastMarket={src,data}
  const n=offers.filter(b=>b.Revision&&b.Installed!==b.Versions[0].Version&&b.Installed!=='本機修改').length
  $('marketBtn').textContent='團隊 Bot 市集'+(n?' · '+n+' 可更新':'')
  $('marketStatus').textContent=(src?'團隊來源':'內建範例')+' · '+offers.length+' 個 Bot · '+n+' 可更新'
  if(remember)$('originBox').open=false
  renderOffers()
- }catch(e){if(ticket===serial){$('marketStatus').textContent=e.message;$('originBox').open=true;$('marketBtn').textContent='團隊 Bot 市集 · 讀取失敗'}}
+ }catch(e){if(ticket===serial){
+ if(lastMarket&&lastMarket.src===src){
+ offers=lastMarket.data;offlineMarket=true;renderOffers()
+ $('marketStatus').textContent=e.message+' 顯示本頁上次成功載入的目錄，暫停安裝與更新。'
+ $('marketBtn').textContent='團隊 Bot 市集 · 離線';return
+ }
+ $('marketStatus').textContent=e.message;$('originBox').open=true;$('marketBtn').textContent='團隊 Bot 市集 · 讀取失敗'}}
 }
 $('marketBtn').onclick=()=>{
  if(pending)return
- side.classList.remove('open');$('marketSearch').value='';$('marketSource').value=source
+ side.classList.remove('open');$('marketSearch').value='';originInputs(source)
  $('market').showModal();checkMarket(source)
 }
 $('marketClose').onclick=()=>$('market').close()
 $('marketSearch').oninput=renderOffers
-$('marketSave').onclick=()=>checkMarket($('marketSource').value.trim(),true)
-$('marketDemo').onclick=()=>{$('marketSource').value='';checkMarket('',true)}
+$('marketSave').onclick=()=>{
+ const addr=$('marketSource').value.trim()
+ checkMarket($('marketKind').value==='repo'?'git+'+addr+'#'+$('marketBranch').value.trim():addr,true)
+}
+$('marketDemo').onclick=()=>{originInputs('');checkMarket('',true)}
 $('refreshMarket').onclick=()=>checkMarket(source)
 </script></html>
