@@ -4,16 +4,18 @@
 
 **Many agents. One team.**
 
-在終端機切換 Pi 角色、串接多輪審查，或把工作帶進 Herdr。
+用 Pi 組成開發團隊，在終端機指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.1.0-orange)
+![Preview](https://img.shields.io/badge/preview-0.4.0-orange)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
 [主要功能](#features) · [快速開始](#start) · [內建角色](#bots) · [自訂 Bot](#custom) · [開發計畫](#roadmap)
 
 </div>
+
+**v0.4.0 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
 
 用一行指令，讓架構師提出設計、Python 工程師細化 API，最後由審查者找出風險。
 
@@ -26,6 +28,13 @@ waddle team architect,python-engineer,code-reviewer "設計 FastAPI 工單服務
 
 | 功能 | 指令 | 用途 |
 | --- | --- | --- |
+| 任務控制台 | `waddle` | 按 + 新增任務、i 查看待決事項、Enter 檢查詳情 |
+| 建立 Bot | `waddle wizard` | 設定角色、模型、思考強度，支援私人記憶與 Markdown Skills |
+| Git 分享 | `waddle install URL ID` | 從信任的 Git repo 安裝角色 |
+| 背景服務 | `waddle start` | SQLite 持久佇列，最多三筆工作並行 |
+| 群組交接 | `waddle group engineering "規劃搜尋 API"` | 依回答末行的 @ 提及動態交接 |
+| 程式開發 | `waddle code python-engineer "增加邊界測試"` | 人工核准、獨立 Worktree、兩輪靜態審查 |
+| 活動紀錄 | `waddle task 1` | 顯示 Pi 事件、測試紀錄和工作目錄 |
 | 環境檢查 | `waddle doctor` | 列出 Pi、Herdr、Git、SSH 和 Waddle 在 PATH 中的位置 |
 | 角色目錄 | `waddle list` | 一次查看 12 個內建角色和個人 Bot |
 | 檢視角色 | `waddle show architect` | 執行前先閱讀角色指令 |
@@ -79,7 +88,7 @@ waddle chat assistant
 維護者也可在 Waddle build → Run workflow 選 main 並輸入版本號。成功後會建立包含兩平台執行檔和 SHA256SUMS 的 dist-v 標籤。先查看[現有標籤](https://github.com/ytingchou/waddle/tags)，再將下方範例換成實際版本。公司內網可改用已同步標籤的鏡像網址。
 
 ```sh
-git clone --depth 1 --branch dist-v0.1.0 https://github.com/ytingchou/waddle.git
+git clone --depth 1 --branch dist-v0.4.0 https://github.com/ytingchou/waddle.git
 ```
 
 </details>
@@ -111,9 +120,9 @@ waddle show api-coach
 waddle chat api-coach
 ```
 
-直接編輯家目錄下的 `.waddle/bots/api-coach.md`，下次啟動就會讀取新內容。ID 限 1–48 個字元，以小寫英文字母開頭，其餘可用小寫英文字母、數字與連字號。建立時會拒絕重名。
+直接編輯家目錄下的 `.waddle/bots/api-coach/SOUL.md`，下次啟動就會讀取新內容。ID 限 1–48 個字元，以小寫英文字母開頭，其餘可用小寫英文字母、數字與連字號。建立時會拒絕重名。
 
-**分享給同事**　將審查過的角色 Markdown 提交到團隊 Git repo。同事執行一次 `waddle list` 建立目錄，將檔案複製到自己的 `.waddle/bots/`，再用 `waddle show api-coach` 確認內容。請勿提交憑證或私人對話。
+**分享給同事**　先建立團隊 repo 的 bots 目錄，執行 `waddle export api-coach bots/api-coach`，審查後用 Git 提交。匯出會排除 MEMORY.md。舊版家目錄中的單檔角色仍可讀取。
 
 ## 權限與疑難排解
 
@@ -124,13 +133,13 @@ waddle chat api-coach
 <a id="roadmap"></a>
 ## 開發計畫
 
-目前的 Preview 支援固定順序接力。以下功能尚未提供。
+以下為尚未提供的延伸功能。
 
-- [ ] Bot Group 自主派工、並行執行與任務復原
+- [ ] 群組內動態平行分支、崩潰後自動接續
 - [ ] SSH 跨 Windows / Linux VM 調度
 - [ ] Jira Data Center API 與 Pi / OpenCode 歷史紀錄讀取
 - [ ] 定時執行任務與週報
-- [ ] 從 Git 安裝及更新角色
+- [ ] Git 角色版本鎖定、更新與回滾
 
 ## 參與開發
 
@@ -141,4 +150,4 @@ go test ./...
 go vet ./...
 ```
 
-Linux CLI 已測試，Windows 已交叉編譯，Pi 和 Herdr 的串接目前以替身測試。歡迎透過 [Issues](https://github.com/ytingchou/waddle/issues) 回報實機結果，請附作業系統、工具版本、重現步驟及移除敏感資訊後的輸出。
+Linux 測試涵蓋 SQLite 競態、工作區隔離、群組交接與角色匯出。Pi 1.10.0 已搭配本機模擬模型端點測試事件回傳。Windows 僅交叉編譯，Herdr 仍待實機驗證。歡迎透過 [Issues](https://github.com/ytingchou/waddle/issues) 提供去識別化的重現步驟。

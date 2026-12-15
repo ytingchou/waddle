@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.4.0 Preview
+- Six preset groups, bounded @mentions, follow-up tasks and three parallel queue workers.
+- Detached Git worktrees, suggested preview ports, separate review and verification prompts, manual test evidence and acceptance.
+
+### Included 0.3 milestone
+- Bubble Tea dashboard, Needs You inbox, SQLite task history and worker service.
+- Embedded Pi lifecycle extension and Herdr workspace launch.
+
+### Included 0.2 milestone
+- Role wizard, per-role model and thinking, local Markdown memory and skills.
+- Git import, portable export, environment hints and tracked manifest discovery.
+
+## 0.1.0 Preview
+- Twelve role prompts, interactive Pi, sequential team handoffs and Herdr launcher.

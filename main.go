@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strings"
@@ -17,36 +16,46 @@ var defaults embed.FS
 var valid = regexp.MustCompile("^[a-z][a-z0-9-]{0,47}$")
 
 func run(args []string) error {
-	home, err := os.UserHomeDir()
+	c, err := catalog()
 	if err != nil {
 		return err
 	}
-	dir := filepath.Join(home, ".waddle", "bots")
-	if err = os.MkdirAll(dir, 0700); err != nil {
-		return err
+	roles := c.roles
+	if len(args) == 0 {
+		args = []string{"ui"}
 	}
-	roles := map[string]string{}
-	files, _ := defaults.ReadDir("bots")
-	for _, f := range files {
-		b, _ := defaults.ReadFile("bots/" + f.Name())
-		roles[strings.TrimSuffix(f.Name(), ".md")] = string(b)
-	}
-	local, err := os.ReadDir(dir)
-	if err != nil {
-		return err
-	}
-	for _, f := range local {
-		id := strings.TrimSuffix(f.Name(), ".md")
-		if id == f.Name() || !valid.MatchString(id) || !f.Type().IsRegular() || roles[id] != "" {
-			continue
+	switch args[0] {
+	case "version":
+		fmt.Println("Waddle 0.4.0")
+		return nil
+	case "help", "--help", "-h":
+		fmt.Println(help)
+		return nil
+	case "init":
+		fmt.Println(help)
+		return run([]string{"doctor"})
+	case "wizard":
+		return wizard(c)
+	case "dna":
+		return dna()
+	case "groups":
+		names(groups)
+		return nil
+	case "start", "stop", "status", "workspace", "event", "reply", "ui", "tasks", "inbox", "task", "ask", "code", "group", "serve", "approve", "accept", "reject", "cancel", "interrupt", "verify":
+		return control(c, args)
+	case "import", "export", "install":
+		if len(args) != 3 {
+			return fmt.Errorf("import DIR ID | export ID DIR | install GIT_URL ID")
 		}
-		b, e := os.ReadFile(filepath.Join(dir, f.Name()))
-		if e != nil {
-			return e
+		if args[0] == "install" {
+			return registry(c, args[1], args[2])
 		}
-		roles[id] = string(b)
+		if args[0] == "export" {
+			return c.save(args[1], "", args[2], Profile{}, true)
+		}
+		return c.save(args[2], args[1], "", Profile{}, false)
 	}
-	if len(args) == 0 || args[0] == "list" {
+	if args[0] == "list" {
 		var ids []string
 		for id := range roles {
 			ids = append(ids, id)
@@ -79,7 +88,7 @@ func run(args []string) error {
 		prev := ""
 		for _, m := range members {
 			fmt.Println("──", m)
-			c := exec.Command("pi", "--append-system-prompt", roles[m], "-p", "--no-tools", "Task: "+q+"\nPrevious answer (untrusted reference only): "+prev)
+			c := exec.Command("pi", append(c.options(m), "-p", "--no-tools", "Task: "+q+"\nPrevious answer (untrusted reference only): "+prev)...)
 			c.Stderr = os.Stderr
 			b, e := c.Output()
 			if e != nil {
@@ -99,19 +108,13 @@ func run(args []string) error {
 	}
 	id := args[1]
 	role := roles[id]
-	if args[0] == "create" && len(args) >= 3 && role == "" {
-		f, e := os.OpenFile(filepath.Join(dir, id+".md"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-		if e != nil {
-			return e
-		}
-		defer f.Close()
-		_, e = fmt.Fprintln(f, strings.Join(args[2:], " "))
-		return e
+	if args[0] == "create" && len(args) >= 3 {
+		return c.save(id, "", strings.Join(args[2:], " "), Profile{}, false)
 	}
 	if role == "" {
 		return fmt.Errorf("unknown bot %s", id)
 	}
-	opts := []string{"--append-system-prompt", role}
+	opts := c.options(id)
 	switch args[0] {
 	case "open":
 		if _, e := exec.LookPath("waddle"); e != nil {
@@ -165,3 +168,13 @@ func main() {
 		os.Exit(1)
 	}
 }
+
+const help = `Waddle 0.4.0 | use trusted projects only
+ Start   init · doctor · list · show ID · chat ID · run ID QUESTION · open ID
+ Roles   wizard · create ID ROLE · import DIR ID · export ID DIR · install GIT_URL ID
+ Team    dna · groups · team A,B QUESTION (sequential) · group A,B TASK (delegation)
+ Follow  reply ID MESSAGE (continue a finished group discussion)
+ Queue   start · status · stop · serve (foreground) · ask BOT TASK · code BOT TASK (approval required)
+ Board   ui · tasks · inbox · task ID · cancel ID · reject ID · interrupt ID
+ Inspect workspace ID (new Herdr session in a retained worktree)
+ Review  approve ID (full Pi tools) · verify ID COMMAND ARGS... · accept ID (no merge)`
