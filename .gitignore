@@ -1,0 +1,5 @@
+bin/
+/waddle
+/waddle.exe
+*.zip
+.codex/

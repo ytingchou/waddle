@@ -1,0 +1,57 @@
+name: Waddle build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version such as 0.1.0 (creates a new dist-v tag)
+        required: true
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: false
+      - run: |
+          go test ./...
+          go vet ./...
+          GOOS=linux GOARCH=amd64 go build -trimpath -o bin/linux/waddle .
+          GOOS=windows GOARCH=amd64 go build -trimpath -o bin/windows/waddle.exe .
+          bin/linux/waddle list
+          sha256sum bin/*/* > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waddle-amd64
+          path: |
+            bin
+            SHA256SUMS
+  distribute:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: waddle-amd64
+      - env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          sha256sum -c SHA256SUMS
+          chmod +x bin/linux/waddle
+          git add -f bin SHA256SUMS
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m "Package $VERSION"
+          git tag "dist-v$VERSION"
+          git push origin "refs/tags/dist-v$VERSION"
