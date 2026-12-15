@@ -13,9 +13,9 @@ mkdir -p "$tmp/bin" "$tmp/skills/waddle"
 cp skills/waddle/SKILL.md "$tmp/skills/waddle/"
 GOOS=linux go build -trimpath -ldflags '-s -w' -o "$tmp/bin/waddle" .
 GOOS=windows go build -trimpath -ldflags '-s -w' -o "$tmp/bin/waddle.exe" .
-cp QUICKSTART.txt Install-Menu.sh "$tmp/"
+cp PDF-LICENSE.txt MCP-LICENSE.txt QUICKSTART.txt Install-Menu.sh "$tmp/"
 chmod +x "$tmp/Install-Menu.sh" "$tmp/WaddleChat"
-tar -C "$tmp" -czf "$out/WaddleChat-Linux-x64.tar.gz" WaddleChat Install-Menu.sh QUICKSTART.txt bin/waddle skills/waddle/SKILL.md
+tar -C "$tmp" -czf "$out/WaddleChat-Linux-x64.tar.gz" WaddleChat Install-Menu.sh PDF-LICENSE.txt MCP-LICENSE.txt QUICKSTART.txt bin/waddle skills/waddle/SKILL.md
 python3 - "$tmp" "$out" <<'PY'
 from pathlib import Path
 import sys, zipfile
@@ -24,6 +24,7 @@ with zipfile.ZipFile(out/'WaddleChat-Windows-x64.zip','w',zipfile.ZIP_DEFLATED) 
  z.write(root/'WaddleChat.exe','WaddleChat.exe')
  z.write(root/'bin/waddle.exe','bin/waddle.exe')
  z.write(root/'skills/waddle/SKILL.md','skills/waddle/SKILL.md')
+ for name in ("PDF-LICENSE.txt","MCP-LICENSE.txt"): z.write(root/name,name)
  z.writestr('QUICKSTART.txt',(root/'QUICKSTART.txt').read_text().encode('utf-8-sig'))
 PY
 (cd "$out"; sha256sum WaddleChat-Linux-x64.tar.gz WaddleChat-Windows-x64.zip > SHA256SUMS)

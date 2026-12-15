@@ -144,6 +144,12 @@ func webRole(c Catalog, q request) error {
 		return e
 	}
 	defer b.Close()
+	if !q.NoMCP {
+		qnote := b.mcpPrompt()
+		if qnote != "" {
+			c.roles[q.ID] += qnote
+		}
+	}
 	var note string
 	e = b.QueryRow("SELECT note FROM preferences WHERE bot=?", q.ID).Scan(&note)
 	if e == sql.ErrNoRows {

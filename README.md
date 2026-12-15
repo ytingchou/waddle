@@ -7,15 +7,17 @@
 用 Pi 組成開發團隊，在瀏覽器指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.6.0-orange)
-![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
+![Preview](https://img.shields.io/badge/preview-0.7.0-orange)
+![Go](https://img.shields.io/badge/Go-1.25%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
 [主要功能](#features) · [快速開始](#start) · [內建角色](#bots) · [自訂 Bot](#custom) · [開發計畫](#roadmap)
 
 </div>
 
-**v0.6.0 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+**v0.7.0 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+
+**本版新增** · [共用 MCP 工具](#mcp) · 截圖貼上 · 多檔拖放 · PDF 與 Office 文字擷取
 
 ## 第一次使用，從這裡開始
 
@@ -44,7 +46,7 @@
 
 **Linux 桌面**　完成下方 setup.sh 後，在應用程式選單點 Waddle。也可以執行 `waddle web`。網頁只接受本機連線，請在有圖形桌面的那台機器啟動。
 
-首次安裝需要 Go 1.22+、可取得的 Go 模組及能正常對話的 Pi。若公司限制腳本執行，請由 IT 協助。
+首次安裝需要 Go 1.25+、可取得的 Go 模組及能正常對話的 Pi。若公司限制腳本執行，請由 IT 協助。
 
 - 選擇「通用助理」即可直接提問，或點「建立我的 Bot」輸入一句中文職責。
 - 中文選字時 Enter 不送出。桌機 Shift + Enter 換行，觸控裝置按「送出」。
@@ -65,7 +67,8 @@
 
 - 在首頁輸入 Waddle 問題，先比對本機常見問答。點「詢問模型」才會將問題、最近三次追問與隨附使用文件交給目前模型。瓦豆看不到電腦或實際錯誤，請移除金鑰與個資後再描述問題。
 - 選擇角色，按「收藏」放到首頁。「教 Bot」會將你確認的偏好套用到該角色今後的 Web 問答和背景派工，清空再儲存即可移除。偏好不進入分享檔，切換模型後仍會套用。
-- 用「文字檔」把 UTF-8 文件加入草稿，連同問題最多 12,000 字元。按「接力」讓另一位 Bot 複核原問題與首位回答的前 12,000 個字元，共兩次模型請求。
+- 在聊天框貼上截圖、拖放檔案或按「＋ 附件」。每次最多 6 件，單檔 10 MiB。圖片需視覺模型，轉換後合計最多 12 MiB。UTF-8 文字、PDF、DOCX、XLSX、PPTX 擷取文字共限 60,000 字元，不含 OCR。附件會傳給本輪模型，接力時也傳給下一位。背景派工不支援附件。
+- 左側「MCP 工具」連線一次，內建、自訂及市集 Bot 共用。試著問「用 reports 查今天的銷售，按產品摘要」。檢查工具、目的地與參數，按「核准並執行一次」，檢查結果後帶入草稿送出。背景工作在工作中心等待核准。
 - 「儲存」會將完整對話以未加密方式寫入本機 ~/.waddle/tasks.db。從「已存對話」搜尋、接續或刪除。每次儲存都是獨立副本，只列最新 100 筆符合資料。未儲存內容重新整理後消失。
 - 「待處理」列出最近 100 筆待辦與進行中工作，可拒絕、取消排隊或接受已檢查的成果。畫面僅顯示摘要，完整檢查與程式修改授權請使用 CLI。
 
@@ -117,7 +120,7 @@ waddle team architect,python-engineer,code-reviewer "設計 FastAPI 工單服務
 <a id="start"></a>
 ## 快速開始
 
-從原始碼建置需要 Git 和 **Go 1.22+**。終端機對話需要已設定好模型的 **Pi Coding Agent**，請先確認能用 `pi` 對話。只有 `open` 和 `workspace` 需要正在執行的 **Herdr**。首次建置需能取得 Go modules，內網可使用公司 Go proxy 或已備妥的快取。
+從原始碼建置需要 Git 和 **Go 1.25+**。終端機對話需要已設定好模型的 **Pi Coding Agent**，請先確認能用 `pi` 對話。只有 `open` 和 `workspace` 需要正在執行的 **Herdr**。首次建置需能取得 Go modules，內網可使用公司 Go proxy 或已備妥的快取。
 
 ### Linux · Bash
 
@@ -241,3 +244,18 @@ go vet ./...
 ```
 
 Linux 測試涵蓋 SQLite 競態、工作區隔離、群組交接與角色匯出。Pi 1.10.0 已搭配本機模擬模型端點測試事件回傳。Windows 僅交叉編譯，Herdr 仍待實機驗證。歡迎透過 [Issues](https://github.com/ytingchou/waddle/issues) 提供去識別化的重現步驟。
+
+<a id="mcp"></a>
+## 讓所有 Web Bot 共用 MCP
+
+1. 打開左側「MCP 工具」。新增 Streamable HTTP 服務，例如名稱填 `reports`，網址填公司提供的完整 HTTPS 端點。只有本機可用 HTTP。若需要 Bearer token，先在啟動 Waddle 的環境設定 `WADDLE_MCP_REPORTS`，重啟後在介面只填變數名稱。
+2. 按「連線並啟用」，查看工具清單。若要用本機 stdio，先在使用者主目錄的 `.waddle/mcp.json` 建立以下設定，再從介面選取。請替換為可信任程式的絕對路徑，Windows 可用 `C:/Tools/reports.exe`。
+
+```json
+{"mcpServers":{"reports":{"command":"/opt/tools/reports","args":["--stdio"]}}}
+```
+
+3. 在任一 Bot 提問，例如「用 reports 查今天的銷售」。模型可用文字提出工具請求。若模型沒有提出請求，可直接從工具清單手動填入 JSON 參數。每次核准只執行一次。寫入操作若逾時請先查證結果，避免重複寫入。變更服務定義後請重新連線。
+4. 工具描述及參數格式會傳給模型，目錄過長時只提示部分工具。結果只取文字或結構化資料，最多 10,000 字元。確認內容再交給模型或工作團隊。背景排程也需要人工核准。首頁瓦豆提供操作說明，純 CLI 不會自動使用 Web 的工具。此版未支援 OAuth 登入、舊版 SSE、Resources 或 Prompts。
+
+設定由同一本機使用者共用，不隨 Bot 分享。只連接可信任的服務，stdio 在連線時即啟動並繼承本機權限與環境。請勿將密碼寫進網址、參數或共用設定。儲存對話會保留檔名與可能引用附件的回答，模型服務另有自己的紀錄政策。掃描文件可改貼截圖。

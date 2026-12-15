@@ -27,6 +27,9 @@ var entry = "ui"
 
 type chatTurn struct{ Question, Answer string }
 type request struct {
+	MCP             mcpRequest
+	NoMCP           bool
+	Images          []imagePart
 	Period          string
 	Stream          bool
 	emit            func(string)
@@ -91,7 +94,7 @@ func browser(c Catalog) error {
 func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 	if r.Host != a.host {
 		http.Error(w, "invalid host", 403)
 		return
@@ -106,8 +109,16 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	a.seen.Store(time.Now().Unix())
+	if r.URL.Path == "/extract" {
+		extract(w, r)
+		return
+	}
 	var q request
-	if json.NewDecoder(http.MaxBytesReader(w, r.Body, 512<<10)).Decode(&q) != nil {
+	limit := int64(512 << 10)
+	if r.URL.Path == "/ask" {
+		limit = 18 << 20
+	}
+	if json.NewDecoder(http.MaxBytesReader(w, r.Body, limit)).Decode(&q) != nil {
 		http.Error(w, "內容太長，請縮短或開新對話。", 400)
 		return
 	}
@@ -119,6 +130,20 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	reply := func(v any) { w.Header().Set("Content-Type", "application/json"); json.NewEncoder(w).Encode(v) }
 	marker := filepath.Join(c.root, "quickstart-v1.done")
 	switch r.URL.Path {
+	case "/mcp":
+		b, err := board(c)
+		if err != nil {
+			http.Error(w, "無法開啟設定", 500)
+			return
+		}
+		defer b.Close()
+		v, err := b.mcpAction(r.Context(), q.MCP)
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		reply(v)
+		return
 	case "/work":
 		b, err := board(c)
 		if err != nil {
@@ -215,6 +240,10 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "請選擇角色並輸入問題", 400)
 		return
 	}
+	if validateImages(q.Images) != nil {
+		http.Error(w, "圖片格式不符或總大小超過 12 MiB。", 400)
+		return
+	}
 	if err := webRole(c, q); err != nil {
 		http.Error(w, "讀取偏好失敗", 500)
 		return
@@ -259,7 +288,18 @@ func (a *webApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		reply(answer)
 		return
 	}
-	cmd := exec.CommandContext(ctx, "pi", append(c.options(q.ID), "-p", "--no-tools", "--no-session")...)
+	pics, cleanup, err := imageArgs(q.Images)
+	if err != nil {
+		if q.Stream {
+			finish(badFile)
+		} else {
+			http.Error(w, badFile.Error(), 500)
+		}
+		return
+	}
+	defer cleanup()
+	args := append(c.options(q.ID), "-p", "--no-tools", "--no-session")
+	cmd := exec.CommandContext(ctx, "pi", append(args, pics...)...)
 	hide(cmd)
 	cmd.Dir = c.root
 	cmd.WaitDelay = 2 * time.Second

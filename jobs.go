@@ -41,7 +41,7 @@ func board(c Catalog) (Board, error) {
 	}
 	db.SetMaxOpenConns(1)
 	_, e = db.Exec(`PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;
- ` + coreSchema + `CREATE TABLE IF NOT EXISTS daemon(id INTEGER PRIMARY KEY,pid INTEGER,beat INTEGER,stop INTEGER); CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,bot TEXT,state TEXT,goal TEXT,dir TEXT,mode TEXT,output TEXT DEFAULT '',tree TEXT DEFAULT '',port INTEGER DEFAULT 0);
+ ` + mcpSchema + coreSchema + `CREATE TABLE IF NOT EXISTS daemon(id INTEGER PRIMARY KEY,pid INTEGER,beat INTEGER,stop INTEGER); CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,bot TEXT,state TEXT,goal TEXT,dir TEXT,mode TEXT,output TEXT DEFAULT '',tree TEXT DEFAULT '',port INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY,job INTEGER,at TEXT DEFAULT CURRENT_TIMESTAMP,body TEXT);
  CREATE TRIGGER IF NOT EXISTS progress AFTER UPDATE OF state ON jobs BEGIN INSERT INTO events(job,body) VALUES(new.id,new.state);END;
  CREATE TRIGGER IF NOT EXISTS start AFTER INSERT ON jobs BEGIN INSERT INTO events(job,body) VALUES(new.id,new.state);END;`)

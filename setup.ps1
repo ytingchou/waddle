@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-if (-not (Get-Command go -ErrorAction SilentlyContinue)) { throw "Go 1.22+ required. Install Go and reopen PowerShell." }
+if (-not (Get-Command go -ErrorAction SilentlyContinue)) { throw "Go 1.25+ required. Install Go and reopen PowerShell." }
 $dest = Join-Path $HOME ".waddle\bin"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 $exe = Join-Path $dest "waddle.exe"

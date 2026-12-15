@@ -89,10 +89,10 @@ func (g gateway) chat(ctx context.Context, role string, q request) (string, erro
 	}
 	msgs = append(msgs, message{"user", q.Text})
 	if q.emit != nil {
-		return "", g.call(ctx, "/chat/completions", map[string]any{"model": g.Model, "messages": msgs, "stream": true}, q.emit)
+		return "", g.call(ctx, "/chat/completions", map[string]any{"model": g.Model, "messages": multimodal(msgs, q.Images), "stream": true}, q.emit)
 	}
 	var out struct{ Choices []struct{ Message message } }
-	if e := g.call(ctx, "/chat/completions", map[string]any{"model": g.Model, "messages": msgs, "stream": false}, &out); e != nil {
+	if e := g.call(ctx, "/chat/completions", map[string]any{"model": g.Model, "messages": multimodal(msgs, q.Images), "stream": false}, &out); e != nil {
 		return "", e
 	}
 	if len(out.Choices) == 0 || strings.TrimSpace(out.Choices[0].Message.Content) == "" {
