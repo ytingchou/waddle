@@ -26,7 +26,7 @@ jobs:
           go vet ./...
           GOOS=linux GOARCH=amd64 go build -trimpath -o bin/linux/waddle .
           GOOS=windows GOARCH=amd64 go build -trimpath -o bin/windows/waddle.exe .
-          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui -X main.entry=web" -o WaddleChat.exe .
+          sh portable.sh
           bin/linux/waddle list
           sha256sum bin/*/* > SHA256SUMS
       - uses: actions/upload-artifact@v4
@@ -37,10 +37,8 @@ jobs:
             SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: WaddleChat-Windows-x64
-          path: |
-            WaddleChat.exe
-            QUICKSTART.txt
+          name: WaddleChat-Portable-x64
+          path: portable/
   distribute:
     needs: build
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'

@@ -7,7 +7,7 @@
 用 Pi 組成開發團隊，在終端機指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.4.3-orange)
+![Preview](https://img.shields.io/badge/preview-0.4.4-orange)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
@@ -15,11 +15,18 @@
 
 </div>
 
-**v0.4.3 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+**v0.4.4 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
 
 ## 第一次使用，從這裡開始
 
-**已拿到 Windows 試用包？** 解壓縮後雙擊 **WaddleChat.exe**，不需要 Go、Herdr 或啟動背景 Worker。維護者也可以在成功的 [Actions 建置](https://github.com/ytingchou/waddle/actions/workflows/build.yml) 下載 WaddleChat-Windows-x64，交給同事試用。
+從成功的 [Actions 建置](https://github.com/ytingchou/waddle/actions/workflows/build.yml) 下載 **WaddleChat-Portable-x64**，解壓外層後將對應系統的壓縮檔分享給同事。個人設定不包含在壓縮檔中。
+
+| 系統 | 檔案 | 解壓後開啟 |
+| --- | --- | --- |
+| Windows 10 / 11 x64 | WaddleChat-Windows-x64.zip | 雙擊 WaddleChat.exe |
+| Linux 桌面 x64 | WaddleChat-Linux-x64.tar.gz | 雙擊 WaddleChat，選「執行」 |
+
+兩版都不需要安裝 Go、Herdr 或背景 Worker。Linux 需有圖形桌面、預設瀏覽器與 xdg-open 或 gio。若檔案管理員不允許直接啟動，請在解壓目錄執行 `sh Install-Menu.sh`，再從應用程式選單開啟 Waddle Chat。免 sudo。純 SSH 主機請使用 CLI，網頁僅在本機開放。
 
 1. **先看示範**　選「整理會議」「寫週報」或「檢查程式」，不用 Pi 也可預覽預寫的回答。
 2. **試問第一題**　點「帶入範例」，修改內容後按「送出」。這一步需要已設定好模型的 Pi。

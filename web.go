@@ -48,6 +48,9 @@ func browser(c Catalog) error {
 	srv := &http.Server{Handler: a, ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 15 * time.Second, IdleTimeout: 60 * time.Second}
 	url := "http://" + a.host + "/#" + a.token
 	opener := exec.Command("xdg-open", url)
+	if runtime.GOOS == "linux" && opener.Err != nil {
+		opener = exec.Command("gio", "open", url)
+	}
 	if runtime.GOOS == "windows" {
 		opener = exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url)
 	}

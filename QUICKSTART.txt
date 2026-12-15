@@ -1,6 +1,11 @@
-Waddle 0.4.3 ｜ Windows 10 / 11 x64 試用版
+Waddle 0.4.4 ｜ Windows 10 / 11、Linux 桌面 x64 試用版
 
-1. 完整解壓縮，雙擊 WaddleChat.exe。請保持瀏覽器開啟。
+1. 先完整解壓縮，再依系統開啟。
+   Windows：雙擊 WaddleChat.exe。
+   Linux：雙擊 WaddleChat，若檔案管理員詢問，選擇執行。
+   如果沒有執行權限，在檔案內容 → 權限勾選允許執行，或於解壓目錄執行 chmod +x WaddleChat && ./WaddleChat。
+   想加到 Linux 應用程式選單，可執行 sh Install-Menu.sh，無需 sudo。
+   Linux 需要桌面、預設瀏覽器與 xdg-open 或 gio。
 2. 點「整理會議」「寫週報」或「檢查程式」，先看離線示範。
 3. 點「帶入範例」，改成自己的問題，再按「送出」。
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4 Preview
+- Windows ZIP and static Linux tar.gz built together with checksums, without a Git tag.
+- Linux application menu installer and gio fallback.
+
 ## 0.4.3 Preview
 - First-run guide with offline examples, editable starters and three reusable Bot templates.
 - Standalone Windows chat build and one-page quick start.
