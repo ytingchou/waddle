@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 Preview
+- Private loopback chat, role search, one-sentence creation and separate per-role drafts.
+- Chinese IME composition handling, multiline input, copy, stop and reset controls.
+- Windows desktop shortcut and Linux application menu entry.
+
 ## 0.4.1 Preview
 - Open a Pi conversation directly, or create and reuse a role from one sentence.
 - Guided role picker, editable input, scrollable results and confirmation before approval.

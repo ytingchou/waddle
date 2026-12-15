@@ -7,7 +7,7 @@
 用 Pi 組成開發團隊，在終端機指派任務、查看進度，透過 Herdr 接手獨立工作區。
 
 [![Build](https://github.com/ytingchou/waddle/actions/workflows/build.yml/badge.svg)](https://github.com/ytingchou/waddle/actions/workflows/build.yml)
-![Preview](https://img.shields.io/badge/preview-0.4.1-orange)
+![Preview](https://img.shields.io/badge/preview-0.4.2-orange)
 ![Go](https://img.shields.io/badge/Go-1.22%2B-00ADD8)
 ![Platforms](https://img.shields.io/badge/x64-Windows%20%7C%20Linux-475569)
 
@@ -15,9 +15,22 @@
 
 </div>
 
-**v0.4.1 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
+**v0.4.2 Preview** · [版本紀錄](CHANGELOG.md) · [任務與協作指南](GUIDE.md)
 
-### 第一次用？先記三個鍵
+### 不習慣終端機？從瀏覽器開始
+
+**Windows**　首次安裝請在下載或 clone 的專案資料夾雙擊 `Install-Waddle.cmd`。完成後雙擊桌面的 **Waddle**，即可在預設瀏覽器聊天。安裝時會顯示命令視窗，日常開啟免輸入指令。
+
+**Linux 桌面**　完成下方 setup.sh 後，在應用程式選單點 Waddle。也可以執行 `waddle web`。網頁只接受本機連線，請在有圖形桌面和 Pi 的那台機器啟動。
+
+首次安裝需要 Go 1.22+、可取得的 Go 模組及能正常對話的 Pi。若公司限制腳本執行，請由 IT 協助。
+
+- 選擇「通用助理」即可直接提問，或點「建立我的 Bot」輸入一句中文職責。
+- 中文選字時 Enter 不送出。桌機 Shift + Enter 換行，觸控裝置按「送出」。
+- 可複製回答、停止生成、新開對話。切換角色會保留各自的對話和草稿，重新整理頁面就會清除。
+- 網頁版是純問答。背景派工、開發授權和驗收請用終端機控制台。[使用及隱私說明](GUIDE.md)
+
+### 終端機版快捷鍵
 
 | 在首頁按 | 你可以做什麼 |
 | --- | --- |

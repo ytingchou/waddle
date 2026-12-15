@@ -1,0 +1,30 @@
+package main
+
+import (
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func TestWebAccess(t *testing.T) {
+	sandbox(t)
+	app := webApp{host: "127.0.0.1:12345", token: "test"}
+	for _, tc := range []struct {
+		host, origin, key string
+		status            int
+	}{
+		{app.host, "https://example.org", "test", 403},
+		{app.host, "http://" + app.host, "", 403},
+		{"example.org", "http://" + app.host, "test", 403},
+		{app.host, "http://" + app.host, "test", 200},
+	} {
+		req := httptest.NewRequest("POST", "http://"+tc.host+"/list", strings.NewReader("{}"))
+		req.Header.Set("Origin", tc.origin)
+		req.Header.Set("X-Waddle", tc.key)
+		w := httptest.NewRecorder()
+		app.ServeHTTP(w, req)
+		if w.Code != tc.status {
+			t.Fatalf("%v: %d", tc, w.Code)
+		}
+	}
+}

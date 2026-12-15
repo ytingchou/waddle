@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Waddle · 對話</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172e34;background:#fff;font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif;display:flex;height:100vh;height:100dvh}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;padding:9px 14px;border-radius:12px;background:transparent}button:hover{background:#e7f0ee}button:disabled{opacity:.48;cursor:default}input,textarea{width:100%;border:0;background:transparent;padding:10px;resize:none}textarea:focus{outline:none}.brand{font-size:24px;font-weight:750;letter-spacing:-1px;margin:6px 0 22px}.brand b{background:#164e48;color:white;padding:4px 10px;border-radius:13px;margin-right:10px}aside{background:#f4f7f6;width:278px;padding:20px;display:flex;flex-direction:column;border-right:1px solid #e6ecea}small,.sub{font-size:13px;color:#617577}.primary,.primary:hover{background:#136b60;color:white}.primary:hover{background:#104f47}#search{margin:16px 0 10px;border-bottom:1px solid #d8e4e2}#roles{overflow:auto;flex:1}#roles button{display:block;text-align:left;width:100%;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0}#roles .on{background:#d8ece7;color:#07584e;font-weight:700}main{flex:1;min-width:0;display:flex;flex-direction:column}header,.bar{display:flex;align-items:center;gap:10px}header{padding:14px 4%;border-bottom:1px solid #edf1f0}#title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#log{flex:1;overflow:auto;padding:24px 6%}article,#empty,footer{width:100%;max-width:780px;margin:auto}#empty{padding:8vh 0 12px}h1{font-size:clamp(25px,3vw,35px);margin:6px 0 18px;letter-spacing:-.8px}#chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}#chips button,#reset{border:1px solid #dce6e4;font-size:14px}article{margin-bottom:30px;white-space:pre-wrap;overflow-wrap:anywhere}article div{margin-bottom:16px;padding:10px 16px;background:#e5f2ee;max-width:85%;width:fit-content;margin-left:auto;border-radius:16px 16px 4px 16px}article button{display:block;font-size:13px;color:#136b60;padding:5px 0}footer{padding:10px 18px 16px}.compose,dialog textarea{border:1px solid #ccdcd8;border-radius:20px;padding:9px;box-shadow:0 4px 20px #143d3610}.compose:focus-within,dialog textarea:focus{border-color:#137469;box-shadow:0 0 0 3px #dfefea}.bar{justify-content:space-between}#note{color:#943e26;font-size:14px;overflow-wrap:anywhere}dialog{max-width:min(460px,94vw);border:0;border-radius:20px;padding:26px;color:inherit}dialog::backdrop{background:#102e3666}dialog textarea{margin:12px 0}#menu,#hide{display:none}#text{max-height:28vh;display:block}#hint{padding-left:6px}#closePanel{display:none}
+@media(max-width:740px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:1;box-shadow:0 0 30px #0002}aside.open{display:flex}#menu,#hide{display:block}#hide{float:right}header{padding:10px;gap:2px}#hint{font-size:11px}footer{padding:10px}#empty{padding-top:3vh}}
+</style>
+<aside><div class="brand"><button id="hide">關閉</button><b>W</b>Waddle</div><button id="add" class="primary">＋　建立我的 Bot</button><input id="search" placeholder="搜尋角色或專長" aria-label="搜尋角色"><div id="roles"></div><small>角色保存在這台電腦</small></aside>
+<main><header><button id="menu">角色</button><strong id="title">Waddle</strong><button id="reset">新對話</button></header>
+<section id="log" aria-live="polite"></section>
+<footer><div id="note" role="status"></div><div class="compose"><textarea id="text" rows="2" maxlength="12000" placeholder="輸入問題，或貼上想整理的內容…" aria-label="輸入問題"></textarea>
+<div class="bar"><small id="hint">Enter 送出 · Shift + Enter 換行</small><button class="primary" id="send">送出 ↑</button></div></div>
+<small>純對話 · 最近 6 輪對話（限長）會傳給 Pi 模型 · 關閉分頁後不保留對話</small></footer></main>
+<dialog id="dialog"><h2>想讓 Bot 幫你做什麼？</h2><label for="role">用一句話描述，其他設定沿用 Pi。</label><textarea id="role" rows="4" maxlength="500" placeholder="例如：把會議紀錄整理成決議、負責人和期限。"></textarea><p id="err" role="alert"></p><div class="bar"><button id="cancel">取消</button><button id="save" class="primary">建立並開始聊天</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id),side=document.querySelector('aside'),input=$('text'),log=$('log')
+const token=location.hash.slice(1)||sessionStorage.getItem('key')
+if(token)sessionStorage.setItem('key',token)
+history.replaceState(null,'','/')
+const labels={assistant:'通用助理',architect:'架構師','uiux-designer':'UI／UX 設計師','frontend-engineer':'前端工程師','python-engineer':'Python 工程師','java-engineer':'Java 工程師','airflow-engineer':'Airflow 工程師','jira-pm':'Jira 專案經理','weekly-reporter':'週報助理','code-reviewer':'程式審查員','verification-engineer':'驗證工程師',automation:'排程助理'}
+let roles={},ready=false,id='assistant',threads=new Map(),drafts=new Map(),pending=null,composing=false,ended=-100
+function name(k){return Object.hasOwn(labels,k)?labels[k]:roles[k]||k}
+async function api(path,data={},signal){
+ let r
+ try{r=await fetch('/'+path,{method:'POST',headers:{'X-Waddle':token,'Content-Type':'application/json'},body:JSON.stringify(data),signal})}
+ catch(e){if(signal?.aborted)throw Error('已停止，問題仍保留在輸入框。');throw Error('連線已中斷，請重新開啟 Waddle。')}
+ if(!r.ok)throw Error(await r.text())
+ return r.json()
+}
+function el(parent,tag,txt,click){const e=document.createElement(tag);e.textContent=txt;if(click)e.onclick=click;parent.append(e);return e}
+function list(){
+ const q=$('search').value.toLowerCase(),box=$('roles');box.replaceChildren()
+ for(const k of [...new Set(['assistant',...Object.keys(roles).filter(k=>!Object.hasOwn(labels,k)),...Object.keys(labels)])]){
+ if(!Object.hasOwn(roles,k)||!(k+name(k)+roles[k]).toLowerCase().includes(q))continue
+ let b=el(box,'button',name(k),()=>select(k));b.title=k+' · '+roles[k];b.className=k===id?'on':'';b.disabled=!!pending
+ }
+ if(!box.children.length)box.textContent='找不到角色，可以在上方建立。'
+}
+function grow(){input.style.height='auto';input.style.height=input.scrollHeight+'px'}
+function select(k){drafts.set(id,input.value);id=k;input.value=drafts.get(k)||'';side.classList.remove('open');$('title').textContent=name(k);$('note').textContent=ready?'':'尚未找到 Pi，請確認安裝完成後重開 Waddle。';list();render();grow();input.focus()}
+function render(){
+ log.replaceChildren()
+ let turns=threads.get(id)||[]
+ if(!turns.length&&!pending){
+ const box=el(log,'div','');box.id='empty';el(box,'small','WADDLE   /   '+(roles[id]||''));el(box,'h1',id==='assistant'?'今天想一起完成什麼？':'想先處理哪件事？')
+ const chips=el(box,'div','');chips.id='chips'
+ for(const s of ['幫我整理重點','幫我檢查以下內容','給我一個實際範例'])el(chips,'button',s,()=>{input.value=s+'\n'+input.value;grow();input.focus()})
+ }
+ for(const t of turns){const a=el(log,'article','');el(a,'div',t.Question);a.append(document.createTextNode(t.Answer));el(a,'button','複製回答',async e=>{try{await navigator.clipboard.writeText(t.Answer);e.target.textContent='已複製'}catch{e.target.textContent='請選取文字複製'}})}
+ if(pending){const a=el(log,'article','');el(a,'div',input.value);el(a,'small','正在回覆…')}
+ log.scrollTop=log.scrollHeight
+}
+async function send(){
+ if(pending){pending.abort();return}
+ let text=input.value.trim();if(!text||composing)return
+ pending=new AbortController();input.readOnly=true;$('send').textContent='停止';$('note').textContent='';$('reset').disabled=$('add').disabled=true;list();render()
+ try{let turns=threads.get(id)||[],answer=await api('ask',{ID:id,Text:text,History:turns.slice(-6).map(t=>({Question:t.Question.slice(0,3000),Answer:t.Answer.slice(0,7000)}))},pending.signal)
+ turns.push({Question:text,Answer:answer});threads.set(id,turns);input.value='';grow()}
+ catch(e){$('note').textContent=e.message}
+ finally{pending=null;input.readOnly=false;$('send').textContent='送出 ↑';$('reset').disabled=$('add').disabled=false;list();render();input.focus()}
+}
+input.addEventListener('compositionstart',()=>{composing=true})
+input.addEventListener('compositionend',()=>{composing=false;ended=performance.now()})
+input.onkeydown=e=>{if(e.key!=='Enter'||composing||e.isComposing||e.keyCode===229||performance.now()-ended<60)return
+ if(e.shiftKey||(!e.ctrlKey&&!e.metaKey&&matchMedia('(pointer:coarse)').matches))return
+ e.preventDefault();if(!pending&&!e.repeat)send()}
+if(matchMedia('(pointer:coarse)').matches)$('hint').textContent='Enter 換行 · 點右側送出'
+input.oninput=grow;$('send').onclick=send;$('search').oninput=list
+$('menu').onclick=()=>side.classList.add('open');$('hide').onclick=()=>side.classList.remove('open')
+$('reset').onclick=()=>{if((threads.get(id)?.length||input.value)&&!confirm('清除這個角色目前的對話及草稿？'))return;threads.delete(id);input.value='';select(id)}
+$('add').onclick=()=>{$('err').textContent='';$('dialog').showModal();$('role').focus()}
+$('cancel').onclick=()=>$('dialog').close()
+$('save').onclick=async()=>{try{$('save').disabled=true;const k=await api('new',{Text:$('role').value});$('search').value='';await load(k);$('role').value='';$('dialog').close();input.focus()}catch(e){$('err').textContent=e.message}finally{$('save').disabled=false}}
+async function load(k){const d=await api('list');roles=d.roles;ready=d.ready;select(k)}
+load(id).catch(e=>$('note').textContent=e.message)
+</script></html>
